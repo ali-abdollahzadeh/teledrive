@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:isolate';
 import 'package:archive/archive_io.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -67,6 +68,29 @@ class _IsolateCompressionParams {
 class FolderCompressionService {
   FolderCompressionService._();
   static final FolderCompressionService instance = FolderCompressionService._();
+
+  static const _folderTree =
+      MethodChannel('dev.aliabdollahzadeh.teledrive/folder_tree');
+
+  Future<String?> pickAndroidFolder() =>
+      _folderTree.invokeMethod<String>('pick');
+
+  Future<CompressedFolderResult> compressAndroidFolder() async {
+    try {
+      final result = await _folderTree.invokeMapMethod<String, dynamic>('compress');
+      if (result == null) throw StateError('Folder compression returned no file.');
+      return CompressedFolderResult(
+        zipPath: result['zipPath'] as String,
+        zipFileName: result['zipFileName'] as String,
+        totalFiles: result['totalFiles'] as int,
+        uncompressedSizeBytes: result['uncompressedSizeBytes'] as int,
+        compressedSizeBytes: result['compressedSizeBytes'] as int,
+      );
+    } on PlatformException catch (error) {
+      if (error.code == 'empty_folder') throw const EmptyFolderException();
+      rethrow;
+    }
+  }
 
   /// Scans the given directory, ensures it contains valid files, and compresses it
   /// into a .zip archive inside the app's temporary cache directory.

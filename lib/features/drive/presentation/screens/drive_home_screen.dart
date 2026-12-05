@@ -25,7 +25,6 @@ import '../widgets/upload_progress_card.dart';
 import '../widgets/add_folder_dialog.dart';
 import '../widgets/upload_options_sheet.dart';
 import '../widgets/compression_progress_dialog.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:tele_drive/services/compression/folder_compression_service.dart';
 
 class DriveHomeScreen extends ConsumerStatefulWidget {
@@ -198,79 +197,32 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
     );
   }
 
-  Future<bool> _ensureStoragePermission() async {
-    if (!Platform.isAndroid) return true;
-
-    final status = await Permission.manageExternalStorage.status;
-    if (status.isGranted) return true;
-
-    final shouldRequest = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Storage Permission Needed'),
-        content: const Text(
-          'To compress and upload folders from your device, TeleDrive needs "All files access" permission.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(AppText.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Continue'),
-          ),
-        ],
-      ),
-    );
-
-    if (shouldRequest != true) return false;
-
-    final result = await Permission.manageExternalStorage.request();
-    if (!result.isGranted) {
-      if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'All files access is required to read and compress folders.',
-          ),
-          action: SnackBarAction(
-            label: 'Settings',
-            onPressed: () => openAppSettings(),
-          ),
-        ),
-      );
-      return false;
-    }
-    return true;
-  }
-
   Future<void> _pickAndUploadFolder() async {
     try {
-      final hasPermission = await _ensureStoragePermission();
-      if (!hasPermission) return;
+      final compression = FolderCompressionService.instance;
+      final android = Platform.isAndroid;
+      final selection = android
+          ? await compression.pickAndroidFolder()
+          : await FilePicker.platform.getDirectoryPath();
+      if (selection == null || selection.isEmpty || !mounted) return;
+      final folderName = android ? selection : p.basename(selection);
 
-      final selectedDirectory = await FilePicker.platform.getDirectoryPath();
-      if (selectedDirectory == null || selectedDirectory.isEmpty) return;
-      if (!mounted) return;
-
-      final folderName = p.basename(selectedDirectory);
-
-      // Show compression progress dialog
-      showDialog(
+      final navigator = Navigator.of(context, rootNavigator: true);
+      final progressRoute = DialogRoute<void>(
         context: context,
         barrierDismissible: false,
         builder: (_) => CompressionProgressDialog(folderName: folderName),
       );
+      unawaited(navigator.push<void>(progressRoute));
 
       CompressedFolderResult result;
       try {
-        result = await FolderCompressionService.instance.compressDirectory(
-          directoryPath: selectedDirectory,
-        );
+        result = android
+            ? await compression.compressAndroidFolder()
+            : await compression.compressDirectory(directoryPath: selection);
       } finally {
-        if (mounted && Navigator.canPop(context)) {
-          Navigator.pop(context);
+        if (navigator.mounted && progressRoute.isActive) {
+          navigator.removeRoute(progressRoute);
         }
       }
 
@@ -314,10 +266,6 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.message),
-          action: SnackBarAction(
-            label: 'Settings',
-            onPressed: () => openAppSettings(),
-          ),
         ),
       );
     } on EmptyFolderException {
