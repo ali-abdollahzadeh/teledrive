@@ -68,7 +68,7 @@ class UploadOptionsSheet extends StatelessWidget {
 
           // Title
           Text(
-            AppText.upload,
+            AppText.of(context).upload,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
@@ -80,8 +80,8 @@ class UploadOptionsSheet extends StatelessWidget {
           _buildOptionTile(
             context: context,
             icon: Icons.upload_file_rounded,
-            title: AppText.uploadFiles,
-            subtitle: AppText.uploadFilesSubtitle,
+            title: AppText.of(context).uploadFiles,
+            subtitle: AppText.of(context).uploadFilesSubtitle,
             isDark: isDark,
             onTap: () {
               Navigator.pop(context);
@@ -94,8 +94,8 @@ class UploadOptionsSheet extends StatelessWidget {
           _buildOptionTile(
             context: context,
             icon: Icons.folder_zip_rounded,
-            title: AppText.uploadFolder,
-            subtitle: AppText.uploadFolderSubtitle,
+            title: AppText.of(context).uploadFolder,
+            subtitle: AppText.of(context).uploadFolderSubtitle,
             isDark: isDark,
             onTap: () {
               Navigator.pop(context);

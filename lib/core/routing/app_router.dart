@@ -1,3 +1,4 @@
+import '../constants/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,7 +194,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
     errorBuilder: (context, state) => Scaffold(
       body: Center(
-        child: Text('Page not found: ${state.error}'),
+        child: Text(AppText.of(context)
+            .tr('Page not found: ${state.error}', 'Página não encontrada.')),
       ),
     ),
   );

@@ -31,7 +31,7 @@ class TermsOfUseScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          AppText.termsOfUseTitle,
+          AppText.of(context).termsOfUseTitle,
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black,
             fontWeight: FontWeight.w600,
@@ -60,7 +60,7 @@ class TermsOfUseScreen extends StatelessWidget {
                 ),
                 AppSpacing.gapXL,
                 Text(
-                  AppText.termsIntroHeading,
+                  AppText.of(context).termsIntroHeading,
                   style: TextStyle(
                     color: isDark ? Colors.white : Colors.black,
                     fontSize: 22,
@@ -70,7 +70,7 @@ class TermsOfUseScreen extends StatelessWidget {
                 ),
                 AppSpacing.gapMD,
                 Text(
-                  AppText.termsIntroBody,
+                  AppText.of(context).termsIntroBody,
                   style: TextStyle(
                     color: isDark ? Colors.white70 : Colors.black87,
                     fontSize: 16,
@@ -79,64 +79,64 @@ class TermsOfUseScreen extends StatelessWidget {
                 ),
                 AppSpacing.gapXL,
                 _TermsSection(
-                  title: AppText.termsSection1Title,
-                  description: AppText.termsSection1Body,
+                  title: AppText.of(context).termsSection1Title,
+                  description: AppText.of(context).termsSection1Body,
                   icon: Icons.flag_outlined,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _TermsSection(
-                  title: AppText.termsSection2Title,
-                  description: AppText.termsSection2Body,
+                  title: AppText.of(context).termsSection2Title,
+                  description: AppText.of(context).termsSection2Body,
                   icon: Icons.account_circle_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _TermsSection(
-                  title: AppText.termsSection3Title,
-                  description: AppText.termsSection3Body,
+                  title: AppText.of(context).termsSection3Title,
+                  description: AppText.of(context).termsSection3Body,
                   icon: Icons.warning_amber_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _TermsSection(
-                  title: AppText.termsSection4Title,
-                  description: AppText.termsSection4Body,
+                  title: AppText.of(context).termsSection4Title,
+                  description: AppText.of(context).termsSection4Body,
                   icon: Icons.sync_problem_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _TermsSection(
-                  title: AppText.termsSection5Title,
-                  description: AppText.termsSection5Body,
+                  title: AppText.of(context).termsSection5Title,
+                  description: AppText.of(context).termsSection5Body,
                   icon: Icons.folder_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _TermsSection(
-                  title: AppText.termsSection6Title,
-                  description: AppText.termsSection6Body,
+                  title: AppText.of(context).termsSection6Title,
+                  description: AppText.of(context).termsSection6Body,
                   icon: Icons.report_problem_outlined,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _TermsSection(
-                  title: AppText.termsSection7Title,
-                  description: AppText.termsSection7Body,
+                  title: AppText.of(context).termsSection7Title,
+                  description: AppText.of(context).termsSection7Body,
                   icon: Icons.insert_drive_file_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _TermsSection(
-                  title: AppText.termsSection8Title,
-                  description: AppText.termsSection8Body,
+                  title: AppText.of(context).termsSection8Title,
+                  description: AppText.of(context).termsSection8Body,
                   icon: Icons.code_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapXXL,
                 Center(
                   child: Text(
-                    AppText.termsLastUpdated,
+                    AppText.of(context).termsLastUpdated,
                     style: TextStyle(
                       color: isDark ? Colors.white38 : Colors.black45,
                       fontSize: 14,

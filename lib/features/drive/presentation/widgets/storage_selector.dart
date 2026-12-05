@@ -1,3 +1,4 @@
+import '../../../../core/constants/app_text.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -55,7 +56,10 @@ class StorageSelector extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    folder.title,
+                    folder.isSavedMessages
+                        ? AppText.of(context)
+                            .tr('Saved Messages', 'Mensagens Salvas')
+                        : folder.title,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight:

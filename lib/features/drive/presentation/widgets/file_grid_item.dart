@@ -43,7 +43,8 @@ class FileGridItem extends StatelessWidget {
               : (isDark ? AppColors.cardDark : Colors.white),
           borderRadius: AppRadius.lgBR,
           border: isSelected
-              ? Border.all(color: Theme.of(context).colorScheme.primary, width: 2)
+              ? Border.all(
+                  color: Theme.of(context).colorScheme.primary, width: 2)
               : null,
         ),
         child: Column(
@@ -92,7 +93,9 @@ class FileGridItem extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            FileUtils.getFileTypeLabel(file.type).toUpperCase(),
+                            FileUtils.localizedFileTypeLabel(file.type,
+                                    ptBr: AppText.of(context).isPortuguese)
+                                .toUpperCase(),
                             style: TextStyle(
                               color: color,
                               fontSize: 9,
@@ -107,8 +110,12 @@ class FileGridItem extends StatelessWidget {
                         top: AppSpacing.xs,
                         right: AppSpacing.xs,
                         child: Icon(
-                          isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                          color: isSelected ? Theme.of(context).colorScheme.primary : AppColors.textSecondaryDark,
+                          isSelected
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : AppColors.textSecondaryDark,
                         ),
                       ),
                   ],
@@ -164,7 +171,7 @@ class FileGridItem extends StatelessWidget {
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.download_rounded),
-            title: const Text(AppText.download),
+            title: Text(AppText.of(context).download),
             onTap: () {
               Navigator.pop(context);
               onDownload?.call();
@@ -172,7 +179,7 @@ class FileGridItem extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.share_rounded),
-            title: const Text(AppText.share),
+            title: Text(AppText.of(context).share),
             onTap: () {
               Navigator.pop(context);
               onShare?.call();
@@ -181,8 +188,8 @@ class FileGridItem extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.delete_outline_rounded,
                 color: AppColors.error),
-            title:
-                const Text(AppText.delete, style: TextStyle(color: AppColors.error)),
+            title: Text(AppText.of(context).delete,
+                style: TextStyle(color: AppColors.error)),
             onTap: () {
               Navigator.pop(context);
               onDelete();

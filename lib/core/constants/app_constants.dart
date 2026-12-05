@@ -2,7 +2,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'TeleDrive';
-  static const String appVersion = '1.2.0';
+  static const String appVersion = '1.4.0';
   static const String appTagline = 'Your Telegram, your cloud.';
   static const String telegramHelpUrl = 'https://my.telegram.org/auth';
   static const String telegramAppUrl = 'https://my.telegram.org';
@@ -38,8 +38,8 @@ class StorageKeys {
 
   static const String apiId = 'tg_api_id';
   static const String apiHash = 'tg_api_hash';
-  static const String phone = 'tg_phone_number';         // real phone key
-  static const String phoneNumber = 'tg_phone_number';   // alias
+  static const String phone = 'tg_phone_number'; // real phone key
+  static const String phoneNumber = 'tg_phone_number'; // alias
   static const String sessionString = 'tg_session_string';
   static const String isLoggedIn = 'tg_is_logged_in';
   static const String isAuthenticated = 'tg_is_authenticated';

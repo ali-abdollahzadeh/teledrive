@@ -63,7 +63,7 @@ class ErrorView extends StatelessWidget {
             ),
             AppSpacing.gapMD,
             Text(
-              AppText.somethingWentWrong,
+              AppText.of(context).somethingWentWrong,
               style: AppTextStyles.titleMedium(context),
               textAlign: TextAlign.center,
             ),
@@ -78,7 +78,7 @@ class ErrorView extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text(AppText.tryAgain),
+                label: Text(AppText.of(context).tryAgain),
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(160, AppDimensions.buttonHeightLG),
                 ),
@@ -497,7 +497,7 @@ class ConfirmDialog extends StatelessWidget {
   final String title;
   final String content;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
   final bool isDestructive;
   final VoidCallback? onConfirm;
 
@@ -506,7 +506,7 @@ class ConfirmDialog extends StatelessWidget {
     required this.title,
     required this.content,
     required this.confirmLabel,
-    this.cancelLabel = AppText.cancel,
+    this.cancelLabel,
     this.isDestructive = false,
     this.onConfirm,
   });
@@ -526,7 +526,7 @@ class ConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(cancelLabel),
+          child: Text(cancelLabel ?? AppText.of(context).cancel),
         ),
         AppSpacing.hGapXS,
         ElevatedButton(

@@ -1,0 +1,11 @@
+Com o TeleDrive, você pode enviar, organizar, encontrar, visualizar e baixar arquivos usando sua própria conta do Telegram.
+
+O que você pode fazer:
+• Acessar seus arquivos nas Mensagens Salvas e em canais privados do Telegram.
+• Criar pastas e organizar documentos, imagens, vídeos e outros arquivos.
+• Enviar arquivos ou compactar uma pasta em ZIP antes do envio.
+• Pesquisar arquivos, visualizar formatos compatíveis e acompanhar o progresso das transferências.
+
+Entre com uma conta ativa do Telegram. Você não precisa criar uma conta no TeleDrive. O app usa o Telegram para armazenar os arquivos enviados e não mantém um servidor próprio para guardá-los. A sessão de acesso fica no seu aparelho; arquivos baixados ou temporários podem ocupar espaço local.
+
+O TeleDrive é um projeto independente e de código aberto, sem afiliação com o Telegram. Os limites de armazenamento e de transferência do Telegram continuam valendo.

@@ -52,7 +52,7 @@ class CompressionProgressDialog extends StatelessWidget {
 
               // Title
               Text(
-                AppText.compressingFolder,
+                AppText.of(context).compressingFolder,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: 18,
@@ -100,9 +100,10 @@ class CompressionProgressDialog extends StatelessWidget {
 
               // Subtitle
               Text(
-                AppText.compressingFolderSubtitle,
+                AppText.of(context).compressingFolderSubtitle,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                      color:
+                          isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                     ),
               ),
             ],

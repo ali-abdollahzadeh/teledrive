@@ -84,7 +84,7 @@ class _FileDetailsScreenState extends ConsumerState<FileDetailsScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppText.downloadFailed}$e')),
+        SnackBar(content: Text('${AppText.of(context).downloadFailed}$e')),
       );
     } finally {
       if (mounted) {
@@ -95,7 +95,7 @@ class _FileDetailsScreenState extends ConsumerState<FileDetailsScreen> {
 
   Future<void> _openFile(DriveFile file, String path) async {
     if (path.isEmpty) {
-      _showMessage(AppText.noPreviewAvailable);
+      _showMessage(AppText.of(context).noPreviewAvailable);
       return;
     }
 
@@ -161,8 +161,8 @@ class _FileDetailsScreenState extends ConsumerState<FileDetailsScreen> {
 
     if (file == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text(AppText.fileDetails)),
-        body: const Center(child: Text(AppText.fileNotFound)),
+        appBar: AppBar(title: Text(AppText.of(context).fileDetails)),
+        body: Center(child: Text(AppText.of(context).fileNotFound)),
       );
     }
 
@@ -211,25 +211,28 @@ class _FileDetailsScreenState extends ConsumerState<FileDetailsScreen> {
             AppSpacing.gapXS,
             Center(
               child: Text(
-                FileUtils.getFileTypeLabel(file.type),
+                FileUtils.localizedFileTypeLabel(file.type,
+                    ptBr: AppText.of(context).isPortuguese),
                 style: AppTextStyles.bodyMedium(context),
               ),
             ),
             AppSpacing.gapXXL,
             InfoRow(
-              label: AppText.infoLabelSize,
+              label: AppText.of(context).infoLabelSize,
               value: SizeFormatter.format(file.size),
             ),
             InfoRow(
-              label: AppText.infoLabelUploaded,
-              value: DateFormatter.formatFull(file.uploadedAt),
+              label: AppText.of(context).infoLabelUploaded,
+              value: MaterialLocalizations.of(context)
+                  .formatMediumDate(file.uploadedAt),
             ),
             InfoRow(
-              label: AppText.infoLabelType,
-              value: FileUtils.getFileTypeLabel(file.type),
+              label: AppText.of(context).infoLabelType,
+              value: FileUtils.localizedFileTypeLabel(file.type,
+                  ptBr: AppText.of(context).isPortuguese),
             ),
             InfoRow(
-              label: AppText.infoLabelMessageId,
+              label: AppText.of(context).infoLabelMessageId,
               value: file.telegramMessageId,
             ),
             if (_isDownloading) ...[
@@ -240,8 +243,8 @@ class _FileDetailsScreenState extends ConsumerState<FileDetailsScreen> {
               const SizedBox(height: 8),
               Text(
                 _downloadProgress > 0
-                    ? '${AppText.downloadingPercent} ${(100 * _downloadProgress).toStringAsFixed(0)}%'
-                    : AppText.startingDownload,
+                    ? '${AppText.of(context).downloadingPercent} ${(100 * _downloadProgress).toStringAsFixed(0)}%'
+                    : AppText.of(context).startingDownload,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -261,10 +264,10 @@ class _FileDetailsScreenState extends ConsumerState<FileDetailsScreen> {
                     ),
                     label: Text(
                       alreadyDownloaded
-                          ? AppText.open
+                          ? AppText.of(context).open
                           : _isDownloading
-                              ? AppText.downloading
-                              : AppText.download,
+                              ? AppText.of(context).downloading
+                              : AppText.of(context).download,
                     ),
                   ),
                 ),
@@ -278,8 +281,8 @@ class _FileDetailsScreenState extends ConsumerState<FileDetailsScreen> {
                       Icons.delete_outline_rounded,
                       color: AppColors.error,
                     ),
-                    label: const Text(
-                      AppText.delete,
+                    label: Text(
+                      AppText.of(context).delete,
                       style: TextStyle(color: AppColors.error),
                     ),
                     style: OutlinedButton.styleFrom(

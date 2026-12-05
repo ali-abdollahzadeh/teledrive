@@ -25,11 +25,15 @@ class UploadProgressCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.cloud_upload_rounded, color: AppColors.primary, size: 18),
+              const Icon(Icons.cloud_upload_rounded,
+                  color: AppColors.primary, size: 18),
               const SizedBox(width: 8),
               Text(
-                '${AppText.uploadingN} ${active.length} ${AppText.uploadingFilesSuffix}',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.primary),
+                AppText.of(context).uploadingCount(active.length),
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(color: AppColors.primary),
               ),
             ],
           ),
@@ -49,7 +53,10 @@ class UploadProgressCard extends StatelessWidget {
                         ),
                         Text(
                           '${(task.progress * 100).toInt()}%',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.primary),
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelSmall
+                              ?.copyWith(color: AppColors.primary),
                         ),
                       ],
                     ),
@@ -59,7 +66,8 @@ class UploadProgressCard extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: task.progress,
                         color: AppColors.primary,
-                        backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                        backgroundColor:
+                            AppColors.primary.withValues(alpha: 0.15),
                         minHeight: 4,
                       ),
                     ),

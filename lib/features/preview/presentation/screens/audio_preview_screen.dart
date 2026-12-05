@@ -67,12 +67,12 @@ class _AudioPreviewScreenState extends ConsumerState<AudioPreviewScreen> {
       setState(() => _downloadedPath = path);
       await _player.setFilePath(path);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(AppText.audioDownloaded)));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppText.of(context).audioDownloaded)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${AppText.downloadFailed}$e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${AppText.of(context).downloadFailed}$e')));
     } finally {
       if (mounted) setState(() => _isDownloading = false);
     }
@@ -88,7 +88,7 @@ class _AudioPreviewScreenState extends ConsumerState<AudioPreviewScreen> {
     final path = _downloadedPath ?? file.localPath;
     if (path == null || path.isEmpty || !File(path).existsSync()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.downloadFirst)),
+        SnackBar(content: Text(AppText.of(context).downloadFirst)),
       );
       return;
     }
@@ -147,7 +147,7 @@ class _AudioPreviewScreenState extends ConsumerState<AudioPreviewScreen> {
               maxLines: 2,
             ),
             const SizedBox(height: 8),
-            Text(AppText.audioFile,
+            Text(AppText.of(context).audioFile,
                 style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 32),
             // Progress
@@ -229,7 +229,7 @@ class _AudioPreviewScreenState extends ConsumerState<AudioPreviewScreen> {
             ),
             const SizedBox(height: 20),
             if (_isDownloading)
-              const Text(AppText.downloadingLabel,
+              Text(AppText.of(context).downloadingLabel,
                   style: TextStyle(color: AppColors.primary)),
           ],
         ),

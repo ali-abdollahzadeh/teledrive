@@ -69,7 +69,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           controller: _searchCtrl,
           autofocus: true,
           decoration: InputDecoration(
-            hintText: AppText.searchHint,
+            hintText: AppText.of(context).searchHint,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
@@ -98,16 +98,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           const Divider(height: 1),
           Expanded(
             child: query.isEmpty && results.isEmpty
-                ? const EmptyState(
+                ? EmptyState(
                     icon: Icons.search_rounded,
-                    title: AppText.searchYourFiles,
-                    subtitle: AppText.searchSubtitle,
+                    title: AppText.of(context).searchYourFiles,
+                    subtitle: AppText.of(context).searchSubtitle,
                   )
                 : results.isEmpty
-                    ? const EmptyState(
+                    ? EmptyState(
                         icon: Icons.search_off_rounded,
-                        title: AppText.noResultsFound,
-                        subtitle: AppText.noResultsSubtitle,
+                        title: AppText.of(context).noResultsFound,
+                        subtitle: AppText.of(context).noResultsSubtitle,
                       )
                     : ListView.builder(
                         itemCount: results.length,

@@ -1,3 +1,4 @@
+import '../../../../core/constants/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -29,7 +30,9 @@ class FolderCard extends StatelessWidget {
               : Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.teledriveBlue : Theme.of(context).colorScheme.outline.withValues(alpha: 0.4),
+            color: isSelected
+                ? AppColors.teledriveBlue
+                : Theme.of(context).colorScheme.outline.withValues(alpha: 0.4),
             width: 1,
           ),
         ),
@@ -49,7 +52,9 @@ class FolderCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    folder.isSavedMessages ? Icons.bookmark_rounded : Icons.folder_rounded,
+                    folder.isSavedMessages
+                        ? Icons.bookmark_rounded
+                        : Icons.folder_rounded,
                     color: isSelected ? Colors.white : AppColors.primary,
                     size: 22,
                   ),
@@ -68,7 +73,9 @@ class FolderCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              folder.title,
+              folder.isSavedMessages
+                  ? AppText.of(context).tr('Saved Messages', 'Mensagens Salvas')
+                  : folder.title,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: isSelected ? Colors.white : null,
                     fontWeight: FontWeight.w700,
@@ -98,16 +105,20 @@ class FolderCard extends StatelessWidget {
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.open_in_new_rounded),
-            title: const Text('Open Folder'),
+            title: Text(AppText.of(context).tr('Open Folder', 'Abrir pasta')),
             onTap: () {
               Navigator.pop(context);
-              context.push('/folder/${folder.id}?name=${Uri.encodeComponent(folder.title)}');
+              context.push(
+                  '/folder/${folder.id}?name=${Uri.encodeComponent(folder.title)}');
             },
           ),
           if (onDelete != null)
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
-              title: const Text('Delete Folder', style: TextStyle(color: AppColors.error)),
+              leading: const Icon(Icons.delete_outline_rounded,
+                  color: AppColors.error),
+              title: Text(
+                  AppText.of(context).tr('Delete Folder', 'Excluir pasta'),
+                  style: TextStyle(color: AppColors.error)),
               onTap: () {
                 Navigator.pop(context);
                 onDelete!();

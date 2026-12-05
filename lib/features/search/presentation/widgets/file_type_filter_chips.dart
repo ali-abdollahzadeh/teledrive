@@ -60,16 +60,15 @@ class FileTypeFilterChips extends StatelessWidget {
                   alignment: Alignment.center,
                   child: isSelected
                       ? const Icon(Icons.check_rounded,
-                      size: 14, color: AppColors.primary)
+                          size: 14, color: AppColors.primary)
                       : Icon(
-                    icons[type] ??
-                        Icons.insert_drive_file_rounded,
-                    size: 14,
-                    color: AppColors.primary,
-                  ),
+                          icons[type] ?? Icons.insert_drive_file_rounded,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
                 ),
                 label: Text(
-                  labels[type] ?? AppText.filterOther,
+                  labels[type] ?? AppText.of(context).filterOther,
                   style: TextStyle(
                     color: isSelected ? Colors.white : AppColors.primary,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,

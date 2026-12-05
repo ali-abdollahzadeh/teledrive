@@ -31,12 +31,12 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
       if (!mounted) return;
       setState(() => _downloadedPath = path);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.pdfDownloaded)),
+        SnackBar(content: Text(AppText.of(context).pdfDownloaded)),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppText.downloadFailed}$e')),
+        SnackBar(content: Text('${AppText.of(context).downloadFailed}$e')),
       );
     } finally {
       if (mounted) setState(() => _isDownloading = false);
@@ -47,7 +47,7 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
     final path = _downloadedPath ?? file.localPath;
     if (path == null || path.isEmpty || !File(path).existsSync()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.downloadFirst)),
+        SnackBar(content: Text(AppText.of(context).downloadFirst)),
       );
       return;
     }
@@ -72,7 +72,7 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
         ],
       ),
       body: file == null
-          ? const Center(child: Text(AppText.pdfNotFound))
+          ? Center(child: Text(AppText.of(context).pdfNotFound))
           : _buildPdfBody(context, file),
     );
   }
@@ -106,7 +106,7 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                AppText.downloadPdfFirst,
+                AppText.of(context).downloadPdfFirst,
                 style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
@@ -116,8 +116,9 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
                 icon: Icon(_isDownloading
                     ? Icons.downloading_rounded
                     : Icons.download_rounded),
-                label: Text(
-                    _isDownloading ? AppText.downloading : AppText.download),
+                label: Text(_isDownloading
+                    ? AppText.of(context).downloading
+                    : AppText.of(context).download),
               ),
             ],
           ),

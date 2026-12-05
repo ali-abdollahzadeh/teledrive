@@ -144,8 +144,6 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
     context.push(AppRoutes.shareToDrive, extra: validFiles);
   }
 
-
-
   Future<void> _pickAndUpload() async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
     if (result == null || result.files.isEmpty) return;
@@ -180,8 +178,8 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                '${AppText.uploadingN} ${result.files.length} ${AppText.uploadingFilesSuffix}')),
+            content:
+                Text(AppText.of(context).uploadingCount(result.files.length))),
       );
       return;
     }
@@ -251,9 +249,9 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
               folderId: currentFolderId,
             );
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              '${AppText.uploadingN} 1 ${AppText.uploadingFilesSuffix}',
+              AppText.of(context).uploadingCount(1),
             ),
           ),
         );
@@ -271,12 +269,15 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
     } on EmptyFolderException {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.folderEmpty)),
+        SnackBar(content: Text(AppText.of(context).folderEmpty)),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to compress folder: $e')),
+        SnackBar(
+            content: Text(AppText.of(context).tr(
+                'Failed to compress folder: $e',
+                'Não foi possível compactar a pasta.'))),
       );
     }
   }
@@ -290,12 +291,14 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
       await ref.read(driveRepositoryProvider).downloadFile(file: file);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${file.name} ${AppText.downloadedSnack}')),
+        SnackBar(
+            content:
+                Text('${file.name} ${AppText.of(context).downloadedSnack}')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppText.downloadFailed}$e')),
+        SnackBar(content: Text('${AppText.of(context).downloadFailed}$e')),
       );
     }
   }
@@ -308,7 +311,7 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${AppText.shareFailed}$e')),
+          SnackBar(content: Text('${AppText.of(context).shareFailed}$e')),
         );
         return;
       }
@@ -327,15 +330,15 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
     ScaffoldMessenger.of(context).clearSnackBars();
 
     final label = files.length == 1
-        ? '"${files.first.name}" ${AppText.willBeDeleted}'
-        : '${files.length} ${AppText.filesWillBeDeleted}';
+        ? '"${files.first.name}" ${AppText.of(context).willBeDeleted}'
+        : '${files.length} ${AppText.of(context).filesWillBeDeleted}';
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(label),
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
-          label: 'UNDO',
+          label: AppText.of(context).tr('UNDO', 'DESFAZER'),
           onPressed: () {
             undone = true;
             notifier.undoDeletion(files);
@@ -393,12 +396,12 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text(AppText.tooManyFilesSelectedTitle),
-        content: const Text(AppText.tooManyFilesSelectedContent),
+        title: Text(AppText.of(context).tooManyFilesSelectedTitle),
+        content: Text(AppText.of(context).tooManyFilesSelectedContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(AppText.ok),
+            child: Text(AppText.of(context).ok),
           ),
         ],
       ),
@@ -410,16 +413,16 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text(AppText.fileSizeExceededTitle),
+        title: Text(AppText.of(context).fileSizeExceededTitle),
         content: Text(
           fileNames.length == 1
-              ? AppText.fileSizeExceededSingle(fileNamesStr)
-              : AppText.fileSizeExceededMultiple(fileNamesStr),
+              ? AppText.of(context).fileSizeExceededSingle(fileNamesStr)
+              : AppText.of(context).fileSizeExceededMultiple(fileNamesStr),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(AppText.ok),
+            child: Text(AppText.of(context).ok),
           ),
         ],
       ),
@@ -446,7 +449,9 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppSpacing.gapXS,
-            Text('Upload ${files.length} file(s) to...',
+            Text(
+                AppText.of(context).tr('Upload ${files.length} file(s) to...',
+                    'Enviar ${files.length} arquivo(s) para…'),
                 style: Theme.of(ctx).textTheme.titleMedium),
             AppSpacing.gapMD,
             ...driveState.folders.map((folder) => _buildFolderListTile(
@@ -464,8 +469,8 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
                     }
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                          content: Text(
-                              '${AppText.uploadingN} ${files.length} ${AppText.uploadingFilesSuffix}')),
+                          content: Text(AppText.of(context)
+                              .uploadingCount(files.length))),
                     );
                   },
                 )),
@@ -474,8 +479,6 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
       ),
     );
   }
-
-
 
   Widget _buildFolderListTile(
       {required dynamic folder, required VoidCallback onTap}) {
@@ -495,8 +498,11 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
           size: 22,
         ),
       ),
-      title: Text(folder.title),
-      subtitle: Text('${folder.fileCount} ${AppText.fileCountSuffix}'),
+      title: Text(folder.isSavedMessages
+          ? AppText.of(context).tr('Saved Messages', 'Mensagens Salvas')
+          : folder.title),
+      subtitle:
+          Text('${folder.fileCount} ${AppText.of(context).fileCountSuffix}'),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       onTap: onTap,
     );
@@ -517,7 +523,8 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
       if (next.error != null && next.error != previous?.error) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(next.error!),
+            content: Text(AppText.of(context).tr(next.error!,
+                'Não foi possível concluir a operação. Tente novamente.')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -557,15 +564,16 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
                   ),
                 _buildFilterBar(driveState),
                 if (driveState.isLoadingFiles)
-                  const SliverFillRemaining(
-                      child: LoadingView(message: AppText.loadingFiles))
+                  SliverFillRemaining(
+                      child: LoadingView(
+                          message: AppText.of(context).loadingFiles))
                 else if (files.isEmpty)
                   SliverFillRemaining(
                     child: EmptyState(
                       icon: Icons.cloud_upload_outlined,
-                      title: AppText.noFilesYet,
-                      subtitle: AppText.uploadFirstFile,
-                      actionLabel: AppText.upload,
+                      title: AppText.of(context).noFilesYet,
+                      subtitle: AppText.of(context).uploadFirstFile,
+                      actionLabel: AppText.of(context).upload,
                       onAction: _showUploadOptions,
                     ),
                   )
@@ -586,7 +594,7 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.upload_rounded),
-              label: const Text(AppText.upload),
+              label: Text(AppText.of(context).upload),
               elevation: 4,
             ),
     );
@@ -605,7 +613,7 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
           onPressed: () => ref.read(driveProvider.notifier).clearSelection(),
         ),
         title: Text(
-          '${driveState.selectedFileIds.length} ${AppText.selected}',
+          '${driveState.selectedFileIds.length} ${AppText.of(context).selected}',
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
@@ -618,7 +626,7 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
                   .toList();
               _deleteFiles(selectedFiles);
             },
-            tooltip: AppText.tooltipDeleteSelected,
+            tooltip: AppText.of(context).tooltipDeleteSelected,
           ),
         ],
       );
@@ -632,7 +640,7 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
           .transparent, // Made transparent to let the SVG/Gradient shine through
       surfaceTintColor: Colors.transparent,
       title: Text(
-        AppText.appTitle,
+        AppText.of(context).appTitle,
         style: TextStyle(
           color: isDark ? Colors.white : Colors.black,
           fontWeight: FontWeight.w700,
@@ -645,24 +653,24 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
         IconButton(
           icon: const Icon(Icons.search_rounded),
           onPressed: () => context.push(AppRoutes.search),
-          tooltip: AppText.tooltipSearch,
+          tooltip: AppText.of(context).tooltipSearch,
         ),
         IconButton(
           icon: Icon(driveState.viewMode == ViewMode.grid
               ? Icons.window_outlined
               : Icons.list_outlined),
           onPressed: () => ref.read(driveProvider.notifier).toggleViewMode(),
-          tooltip: AppText.tooltipToggleView,
+          tooltip: AppText.of(context).tooltipToggleView,
         ),
         IconButton(
           icon: const Icon(Icons.add_rounded),
           onPressed: _showCreateFolderDialog,
-          tooltip: AppText.tooltipCreateFolder,
+          tooltip: AppText.of(context).tooltipCreateFolder,
         ),
         IconButton(
           icon: const Icon(Icons.more_vert_rounded),
           onPressed: () => context.push(AppRoutes.settings),
-          tooltip: AppText.tooltipSettings,
+          tooltip: AppText.of(context).tooltipSettings,
         ),
       ],
     );
@@ -672,14 +680,14 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
     final types = [null, ...DriveFileType.values];
 
     final labels = {
-      null: AppText.filterAll,
-      DriveFileType.image: AppText.filterImages,
-      DriveFileType.video: AppText.filterVideos,
-      DriveFileType.audio: AppText.filterAudio,
-      DriveFileType.pdf: AppText.filterPdf,
-      DriveFileType.document: AppText.filterDocs,
-      DriveFileType.archive: AppText.filterArchives,
-      DriveFileType.other: AppText.filterOther,
+      null: AppText.of(context).filterAll,
+      DriveFileType.image: AppText.of(context).filterImages,
+      DriveFileType.video: AppText.of(context).filterVideos,
+      DriveFileType.audio: AppText.of(context).filterAudio,
+      DriveFileType.pdf: AppText.of(context).filterPdf,
+      DriveFileType.document: AppText.of(context).filterDocs,
+      DriveFileType.archive: AppText.of(context).filterArchives,
+      DriveFileType.other: AppText.of(context).filterOther,
     };
 
     final icons = {
@@ -728,7 +736,7 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
                                 ),
                         ),
                         label: Text(
-                          labels[type] ?? AppText.filterOther,
+                          labels[type] ?? AppText.of(context).filterOther,
                           style: TextStyle(
                             color:
                                 isSelected ? Colors.white : AppColors.primary,
@@ -814,21 +822,27 @@ class _SortButton extends StatelessWidget {
       padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: PopupMenuButton<SortOption>(
         icon: const Icon(Icons.sort_rounded, size: 22),
-        tooltip: AppText.tooltipSearch,
+        tooltip: AppText.of(context).tooltipSearch,
         onSelected: onChanged,
-        itemBuilder: (_) => const [
+        itemBuilder: (_) => [
           PopupMenuItem(
-              value: SortOption.newest, child: Text(AppText.sortNewest)),
+              value: SortOption.newest,
+              child: Text(AppText.of(context).sortNewest)),
           PopupMenuItem(
-              value: SortOption.oldest, child: Text(AppText.sortOldest)),
+              value: SortOption.oldest,
+              child: Text(AppText.of(context).sortOldest)),
           PopupMenuItem(
-              value: SortOption.nameAZ, child: Text(AppText.sortNameAZ)),
+              value: SortOption.nameAZ,
+              child: Text(AppText.of(context).sortNameAZ)),
           PopupMenuItem(
-              value: SortOption.nameZA, child: Text(AppText.sortNameZA)),
+              value: SortOption.nameZA,
+              child: Text(AppText.of(context).sortNameZA)),
           PopupMenuItem(
-              value: SortOption.sizeDesc, child: Text(AppText.sortLargest)),
+              value: SortOption.sizeDesc,
+              child: Text(AppText.of(context).sortLargest)),
           PopupMenuItem(
-              value: SortOption.sizeAsc, child: Text(AppText.sortSmallest)),
+              value: SortOption.sizeAsc,
+              child: Text(AppText.of(context).sortSmallest)),
         ],
       ),
     );

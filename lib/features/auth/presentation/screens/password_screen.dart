@@ -49,7 +49,7 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
       if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(next.error!),
+            content: Text(AppText.of(context).authError(next.error!)),
             backgroundColor: AppColors.error,
           ),
         );
@@ -84,7 +84,7 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
                           const SizedBox(height: 220),
 
                           Text(
-                            AppText.twoStepVerification,
+                            AppText.of(context).twoStepVerification,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w700,
@@ -92,7 +92,7 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            AppText.enterTwoStepPassword,
+                            AppText.of(context).enterTwoStepPassword,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: theme.textTheme.bodyMedium?.color,
@@ -208,7 +208,7 @@ class _PasswordField extends StatelessWidget {
       decoration: InputDecoration(
         filled: true,
         fillColor: theme.colorScheme.surfaceContainer,
-        hintText: AppText.passwordHint,
+        hintText: AppText.of(context).passwordHint,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
         prefixIcon: const Padding(

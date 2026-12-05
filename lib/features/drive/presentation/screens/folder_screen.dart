@@ -23,7 +23,8 @@ import '../widgets/upload_options_sheet.dart';
 class FolderScreen extends ConsumerStatefulWidget {
   final String folderId;
   final String folderName;
-  const FolderScreen({super.key, required this.folderId, required this.folderName});
+  const FolderScreen(
+      {super.key, required this.folderId, required this.folderName});
 
   @override
   ConsumerState<FolderScreen> createState() => _FolderScreenState();
@@ -57,20 +58,22 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
         ],
       ),
       body: driveState.isLoadingFiles
-          ? const LoadingView(message: AppText.loadingFiles)
+          ? LoadingView(message: AppText.of(context).loadingFiles)
           : files.isEmpty
               ? EmptyState(
                   icon: Icons.folder_open_rounded,
-                  title: AppText.folderIsEmpty,
-                  subtitle: '${AppText.uploadFilesToFolder}${widget.folderName}',
-                  actionLabel: AppText.upload,
+                  title: AppText.of(context).folderIsEmpty,
+                  subtitle:
+                      '${AppText.of(context).uploadFilesToFolder}${widget.folderName}',
+                  actionLabel: AppText.of(context).upload,
                   onAction: _showUploadOptions,
                 )
               : driveState.viewMode == ViewMode.grid
                   ? Padding(
                       padding: const EdgeInsets.all(16),
                       child: GridView.builder(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
@@ -83,7 +86,9 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
                           isSelected: false,
                           onTap: () {},
                           onLongPress: () {},
-                          onDelete: () => ref.read(driveProvider.notifier).deleteFile(files[i]),
+                          onDelete: () => ref
+                              .read(driveProvider.notifier)
+                              .deleteFile(files[i]),
                           onDownload: () => _downloadFile(files[i]),
                           onShare: () => _shareFile(files[i]),
                         ),
@@ -97,7 +102,9 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
                         isSelected: false,
                         onTap: () {},
                         onLongPress: () {},
-                        onDelete: () => ref.read(driveProvider.notifier).deleteFile(files[i]),
+                        onDelete: () => ref
+                            .read(driveProvider.notifier)
+                            .deleteFile(files[i]),
                         onDownload: () => _downloadFile(files[i]),
                         onShare: () => _shareFile(files[i]),
                       ),
@@ -107,7 +114,7 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.upload_rounded),
-        label: const Text(AppText.upload),
+        label: Text(AppText.of(context).upload),
         elevation: 4,
       ),
     );
@@ -128,8 +135,8 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
 
     if (result.files.length > AppConstants.maxUploadBatchCount) {
       _showErrorDialog(
-        AppText.tooManyFilesSelectedTitle,
-        AppText.tooManyFilesSelectedContent,
+        AppText.of(context).tooManyFilesSelectedTitle,
+        AppText.of(context).tooManyFilesSelectedContent,
       );
       return;
     }
@@ -140,8 +147,8 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
     if (tooLargeFiles.isNotEmpty) {
       final names = tooLargeFiles.map((f) => f.name).join(', ');
       _showErrorDialog(
-        AppText.fileSizeExceededTitle,
-        AppText.fileSizeExceededMultiple(names),
+        AppText.of(context).fileSizeExceededTitle,
+        AppText.of(context).fileSizeExceededMultiple(names),
       );
       return;
     }
@@ -159,7 +166,7 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${AppText.uploadingN} ${result.files.length} ${AppText.uploadingFilesSuffix}',
+          AppText.of(context).uploadingCount(result.files.length),
         ),
       ),
     );
@@ -198,8 +205,8 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
 
       if (result.compressedSizeBytes > AppConstants.maxUploadSizeBytes) {
         _showErrorDialog(
-          AppText.fileSizeExceededTitle,
-          AppText.fileSizeExceededSingle(result.zipFileName),
+          AppText.of(context).fileSizeExceededTitle,
+          AppText.of(context).fileSizeExceededSingle(result.zipFileName),
         );
         await FolderCompressionService.instance.deleteTempZip(result.zipPath);
         return;
@@ -212,9 +219,9 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
           );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            '${AppText.uploadingN} 1 ${AppText.uploadingFilesSuffix}',
+            AppText.of(context).uploadingCount(1),
           ),
         ),
       );
@@ -228,12 +235,15 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
     } on EmptyFolderException {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.folderEmpty)),
+        SnackBar(content: Text(AppText.of(context).folderEmpty)),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to compress folder: $e')),
+        SnackBar(
+            content: Text(AppText.of(context).tr(
+                'Failed to compress folder: $e',
+                'Não foi possível compactar a pasta.'))),
       );
     }
   }
@@ -247,7 +257,7 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(AppText.ok),
+            child: Text(AppText.of(context).ok),
           ),
         ],
       ),
@@ -259,12 +269,14 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
       await ref.read(driveRepositoryProvider).downloadFile(file: file);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${file.name} ${AppText.downloadedSnack}')),
+        SnackBar(
+            content:
+                Text('${file.name} ${AppText.of(context).downloadedSnack}')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppText.downloadFailed}$e')),
+        SnackBar(content: Text('${AppText.of(context).downloadFailed}$e')),
       );
     }
   }
@@ -277,11 +289,12 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${AppText.shareFailed}$e')),
+          SnackBar(content: Text('${AppText.of(context).shareFailed}$e')),
         );
         return;
       }
     }
-    await SharePlus.instance.share(ShareParams(files: [XFile(path)], text: file.name));
+    await SharePlus.instance
+        .share(ShareParams(files: [XFile(path)], text: file.name));
   }
 }

@@ -1,3 +1,4 @@
+import '../../../../core/constants/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -188,7 +189,8 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Save to TeleDrive',
+                  AppText.of(context)
+                      .tr('Save to TeleDrive', 'Salvar no TeleDrive'),
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -213,7 +215,7 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
           if (!_uploading)
             IconButton(
               icon: const Icon(Icons.close_rounded),
-              tooltip: 'Cancel',
+              tooltip: AppText.of(context).tr('Cancel', 'Cancelar'),
               onPressed: () => context.go(AppRoutes.drive),
             ),
         ],
@@ -239,7 +241,7 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
           padding: const EdgeInsets.fromLTRB(
               AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xs),
           child: Text(
-            'Choose a folder',
+            AppText.of(context).tr('Choose a folder', 'Escolha uma pasta'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -282,11 +284,12 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
     final completed = folderTasks.where((t) => t.isComplete).length;
     final errored = folderTasks.where((t) => t.hasError).length;
     final total = folderTasks.length;
-    final allDone = total > 0 && folderTasks.every((t) => t.isComplete || t.hasError);
+    final allDone =
+        total > 0 && folderTasks.every((t) => t.isComplete || t.hasError);
 
     return Padding(
-      padding:
-          const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl, vertical: AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -303,7 +306,9 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  allDone ? 'All done!' : 'Uploading…',
+                  allDone
+                      ? AppText.of(context).tr('All done!', 'Tudo pronto!')
+                      : AppText.of(context).tr('Uploading…', 'Enviando…'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -329,7 +334,8 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
                 minHeight: 6,
                 backgroundColor:
                     isDark ? AppColors.dividerDark : AppColors.lightDivider,
-                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                valueColor:
+                    const AlwaysStoppedAnimation<Color>(AppColors.primary),
               ),
             ),
             AppSpacing.gapLG,
@@ -350,7 +356,8 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
               child: Text(
-                '$errored file(s) failed to upload.',
+                AppText.of(context).tr('$errored file(s) failed to upload.',
+                    'Não foi possível enviar $errored arquivo(s).'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.error, fontSize: 13),
               ),
@@ -362,13 +369,14 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
             FilledButton.icon(
               onPressed: _goHome,
               icon: const Icon(Icons.check_rounded),
-              label: const Text('Go to TeleDrive'),
+              label: Text(AppText.of(context)
+                  .tr('Go to TeleDrive', 'Ir para o TeleDrive')),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(52),
-                shape: const RoundedRectangleBorder(
-                    borderRadius: AppRadius.lgBR),
+                shape:
+                    const RoundedRectangleBorder(borderRadius: AppRadius.lgBR),
               ),
             ),
           ],
@@ -387,7 +395,8 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
           const CircularProgressIndicator(color: AppColors.primary),
           AppSpacing.gapMD,
           Text(
-            'Loading your folders…',
+            AppText.of(context)
+                .tr('Loading your folders…', 'Carregando suas pastas…'),
             style: TextStyle(
               color: isDark
                   ? AppColors.textSecondaryDark
@@ -413,7 +422,8 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
                     : AppColors.lightTextSecondary),
             AppSpacing.gapMD,
             Text(
-              'No folders found',
+              AppText.of(context)
+                  .tr('No folders found', 'Nenhuma pasta encontrada'),
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
@@ -422,7 +432,9 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
             ),
             AppSpacing.gapXS,
             Text(
-              'Please open TeleDrive first and create a folder, then try sharing again.',
+              AppText.of(context).tr(
+                  'Please open TeleDrive first and create a folder, then try sharing again.',
+                  'Abra o TeleDrive, crie uma pasta e tente compartilhar novamente.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                   color: isDark
@@ -432,7 +444,8 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
             AppSpacing.gapXL,
             OutlinedButton(
               onPressed: () => context.go(AppRoutes.drive),
-              child: const Text('Open TeleDrive'),
+              child: Text(AppText.of(context)
+                  .tr('Open TeleDrive', 'Abrir o TeleDrive')),
             ),
           ],
         ),
@@ -495,7 +508,10 @@ class _FolderTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      folder.title,
+                      folder.isSavedMessages
+                          ? AppText.of(context)
+                              .tr('Saved Messages', 'Mensagens Salvas')
+                          : folder.title,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -505,7 +521,8 @@ class _FolderTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${folder.fileCount} files',
+                      AppText.of(context).tr('${folder.fileCount} files',
+                          '${folder.fileCount} arquivo(s)'),
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark
@@ -570,7 +587,7 @@ class _DestinationBadge extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Uploading to',
+                  AppText.of(context).tr('Uploading to', 'Enviando para'),
                   style: TextStyle(
                     fontSize: 11,
                     color: isDark
@@ -579,7 +596,10 @@ class _DestinationBadge extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  folder.title,
+                  folder.isSavedMessages
+                      ? AppText.of(context)
+                          .tr('Saved Messages', 'Mensagens Salvas')
+                      : folder.title,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -652,18 +672,20 @@ class _UploadTaskRow extends StatelessWidget {
                       backgroundColor: isDark
                           ? AppColors.dividerDark
                           : AppColors.lightDivider,
-                      valueColor:
-                          const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.primary),
                     ),
                   ),
                 ] else if (task.hasError) ...[
                   const SizedBox(height: 3),
                   Text(
-                    task.error ?? 'Upload failed',
+                    task.error ??
+                        AppText.of(context)
+                            .tr('Upload failed', 'Falha no envio'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 11, color: AppColors.error),
+                    style:
+                        const TextStyle(fontSize: 11, color: AppColors.error),
                   ),
                 ],
               ],

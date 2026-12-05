@@ -89,7 +89,7 @@ class FileListItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${SizeFormatter.format(file.size)} • ${DateFormatter.formatRelative(file.uploadedAt)}',
+                      '${SizeFormatter.format(file.size)} • ${DateFormatter.formatRelative(file.uploadedAt, ptBr: AppText.of(context).isPortuguese)}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     if (file.isUploading) ...[
@@ -114,13 +114,15 @@ class FileListItem extends StatelessWidget {
                     if (v == 'share') onShare?.call();
                     if (v == 'delete') onDelete();
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem(
-                        value: 'download', child: Text(AppText.download)),
-                    PopupMenuItem(value: 'share', child: Text(AppText.share)),
+                        value: 'download',
+                        child: Text(AppText.of(context).download)),
+                    PopupMenuItem(
+                        value: 'share', child: Text(AppText.of(context).share)),
                     PopupMenuItem(
                       value: 'delete',
-                      child: Text(AppText.delete,
+                      child: Text(AppText.of(context).delete,
                           style: TextStyle(color: AppColors.error)),
                     ),
                   ],

@@ -7,11 +7,55 @@ class FileUtils {
   static DriveFileType getFileType(String filename) {
     final ext = filename.split('.').last.toLowerCase();
 
-    const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif', 'tiff', 'svg'];
-    const videoExts = ['mp4', 'mov', 'avi', 'mkv', 'webm', 'flv', 'wmv', 'm4v', '3gp'];
-    const audioExts = ['mp3', 'wav', 'aac', 'flac', 'm4a', 'ogg', 'opus', 'wma'];
+    const imageExts = [
+      'jpg',
+      'jpeg',
+      'png',
+      'gif',
+      'webp',
+      'bmp',
+      'heic',
+      'heif',
+      'tiff',
+      'svg'
+    ];
+    const videoExts = [
+      'mp4',
+      'mov',
+      'avi',
+      'mkv',
+      'webm',
+      'flv',
+      'wmv',
+      'm4v',
+      '3gp'
+    ];
+    const audioExts = [
+      'mp3',
+      'wav',
+      'aac',
+      'flac',
+      'm4a',
+      'ogg',
+      'opus',
+      'wma'
+    ];
     const pdfExts = ['pdf'];
-    const docExts = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'odt', 'ods', 'odp', 'rtf', 'csv', 'md'];
+    const docExts = [
+      'doc',
+      'docx',
+      'xls',
+      'xlsx',
+      'ppt',
+      'pptx',
+      'txt',
+      'odt',
+      'ods',
+      'odp',
+      'rtf',
+      'csv',
+      'md'
+    ];
     const archiveExts = ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'iso'];
 
     if (imageExts.contains(ext)) return DriveFileType.image;
@@ -24,14 +68,28 @@ class FileUtils {
   }
 
   static String getFileTypeLabel(DriveFileType type) => switch (type) {
-    DriveFileType.image => 'Image',
-    DriveFileType.video => 'Video',
-    DriveFileType.audio => 'Audio',
-    DriveFileType.pdf => 'PDF',
-    DriveFileType.document => 'Document',
-    DriveFileType.archive => 'Archive',
-    DriveFileType.other => 'File',
-  };
+        DriveFileType.image => 'Image',
+        DriveFileType.video => 'Video',
+        DriveFileType.audio => 'Audio',
+        DriveFileType.pdf => 'PDF',
+        DriveFileType.document => 'Document',
+        DriveFileType.archive => 'Archive',
+        DriveFileType.other => 'File',
+      };
+
+  static String localizedFileTypeLabel(DriveFileType type,
+      {required bool ptBr}) {
+    if (!ptBr) return getFileTypeLabel(type);
+    return switch (type) {
+      DriveFileType.image => 'Imagem',
+      DriveFileType.video => 'Vídeo',
+      DriveFileType.audio => 'Áudio',
+      DriveFileType.pdf => 'PDF',
+      DriveFileType.document => 'Documento',
+      DriveFileType.archive => 'Compactado',
+      DriveFileType.other => 'Arquivo',
+    };
+  }
 
   static String getMimeType(String filename) {
     return lookupMimeType(filename) ?? 'application/octet-stream';
@@ -43,14 +101,14 @@ class FileUtils {
   }
 
   static String getFileIcon(DriveFileType type) => switch (type) {
-    DriveFileType.image => '🖼',
-    DriveFileType.video => '🎬',
-    DriveFileType.audio => '🎵',
-    DriveFileType.pdf => '📄',
-    DriveFileType.document => '📝',
-    DriveFileType.archive => '🗜',
-    DriveFileType.other => '📎',
-  };
+        DriveFileType.image => '🖼',
+        DriveFileType.video => '🎬',
+        DriveFileType.audio => '🎵',
+        DriveFileType.pdf => '📄',
+        DriveFileType.document => '📝',
+        DriveFileType.archive => '🗜',
+        DriveFileType.other => '📎',
+      };
 
   static bool isPreviewable(DriveFileType type) {
     return type == DriveFileType.image ||
@@ -78,9 +136,23 @@ class SizeFormatter {
 class DateFormatter {
   DateFormatter._();
 
-  static String formatRelative(DateTime date) {
+  static String formatRelative(DateTime date, {bool ptBr = false}) {
     final now = DateTime.now();
     final diff = now.difference(date);
+
+    if (ptBr) {
+      if (diff.inSeconds < 60) return 'Agora';
+      if (diff.inMinutes < 60) return 'Há ${diff.inMinutes} min';
+      if (diff.inHours < 24) return 'Há ${diff.inHours} h';
+      if (diff.inDays == 1) return 'Ontem';
+      if (diff.inDays < 7) return 'Há ${diff.inDays} d';
+      if (diff.inDays < 30) return 'Há ${diff.inDays ~/ 7} sem.';
+      final months = diff.inDays ~/ 30;
+      if (diff.inDays < 365)
+        return 'Há $months ${months == 1 ? 'mês' : 'meses'}';
+      final years = diff.inDays ~/ 365;
+      return 'Há $years ${years == 1 ? 'ano' : 'anos'}';
+    }
 
     if (diff.inSeconds < 60) return 'Just now';
     if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
@@ -93,8 +165,20 @@ class DateFormatter {
   }
 
   static String formatFull(DateTime date) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 

@@ -29,7 +29,7 @@ class PhoneField extends StatelessWidget {
       decoration: InputDecoration(
         filled: true,
         fillColor: theme.colorScheme.surfaceContainer,
-        labelText: 'Phone number',
+        labelText: AppText.of(context).phoneNumber,
         prefixIcon: Padding(
           padding: const EdgeInsets.only(left: 18, right: 12),
           child: Center(
@@ -73,11 +73,11 @@ class PhoneField extends StatelessWidget {
         final phone = value?.trim() ?? '';
 
         if (phone.isEmpty) {
-          return AppText.phoneNumberRequired;
+          return AppText.of(context).phoneNumberRequired;
         }
 
         if (phone.length < 6) {
-          return AppText.phoneNumberInvalid;
+          return AppText.of(context).phoneNumberInvalid;
         }
 
         return null;

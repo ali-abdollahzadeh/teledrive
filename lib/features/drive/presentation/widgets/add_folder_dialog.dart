@@ -62,7 +62,9 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Folder "$name" created successfully'),
+            content: Text(AppText.of(context).tr(
+                'Folder "$name" created successfully',
+                'Pasta "$name" criada.')),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -74,7 +76,8 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to create folder: $e'),
+            content: Text(AppText.of(context).tr('Failed to create folder: $e',
+                'Não foi possível criar a pasta.')),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -89,8 +92,10 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
 
     if (id.isEmpty || title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill out both Chat ID and Title'),
+        SnackBar(
+          content: Text(AppText.of(context).tr(
+              'Please fill out both Chat ID and Title',
+              'Preencha o ID do chat e o nome.')),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -108,7 +113,9 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Channel "$title" linked successfully'),
+            content: Text(AppText.of(context).tr(
+                'Channel "$title" linked successfully',
+                'Canal "$title" vinculado.')),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -120,7 +127,8 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to link channel: $e'),
+            content: Text(AppText.of(context).tr('Failed to link channel: $e',
+                'Não foi possível vincular o canal.')),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -142,7 +150,9 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Linked channel "$title" successfully'),
+            content: Text(AppText.of(context).tr(
+                'Linked channel "$title" successfully',
+                'Canal "$title" vinculado.')),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -154,7 +164,8 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to link channel: $e'),
+            content: Text(AppText.of(context).tr('Failed to link channel: $e',
+                'Não foi possível vincular o canal.')),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -183,7 +194,7 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
               child: Row(
                 children: [
                   Text(
-                    AppText.createFolder,
+                    AppText.of(context).createFolder,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -201,19 +212,21 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
             TabBar(
               controller: _tabController,
               labelColor: AppColors.primary,
-              unselectedLabelColor:
-                  isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+              unselectedLabelColor: isDark
+                  ? AppColors.textSecondaryDark
+                  : AppColors.textSecondaryLight,
               indicatorColor: AppColors.primary,
               indicatorSize: TabBarIndicatorSize.tab,
               dividerColor: Colors.transparent,
-              tabs: const [
+              tabs: [
                 Tab(
                   icon: Icon(Icons.create_new_folder_rounded, size: 20),
-                  text: 'Create New',
+                  text: AppText.of(context).tr('Create New', 'Criar pasta'),
                 ),
                 Tab(
                   icon: Icon(Icons.link_rounded, size: 20),
-                  text: 'Link Channel',
+                  text:
+                      AppText.of(context).tr('Link Channel', 'Vincular canal'),
                 ),
               ],
             ),
@@ -250,7 +263,7 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
               color: AppColors.primary.withValues(alpha: isDark ? 0.08 : 0.05),
               borderRadius: AppRadius.mdBR,
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.info_outline_rounded,
@@ -258,7 +271,7 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                 AppSpacing.hGapSM,
                 Expanded(
                   child: Text(
-                    AppText.createFolderTelegramNote,
+                    AppText.of(context).createFolderTelegramNote,
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,
@@ -269,8 +282,8 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
             ),
           ),
           AppSpacing.gapLG,
-          const Text(
-            'Folder Name',
+          Text(
+            AppText.of(context).tr('Folder Name', 'Nome da pasta'),
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -280,10 +293,11 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
           TextField(
             controller: _createCtrl,
             autofocus: true,
-            decoration: const InputDecoration(
-              hintText: AppText.folderNameHint,
+            decoration: InputDecoration(
+              hintText: AppText.of(context).folderNameHint,
               prefixIcon: Icon(Icons.folder_rounded),
-              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
             onSubmitted: (_) => _isCreating ? null : _handleCreate(),
           ),
@@ -293,7 +307,7 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
             children: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text(AppText.cancel),
+                child: Text(AppText.of(context).cancel),
               ),
               AppSpacing.hGapSM,
               ElevatedButton(
@@ -312,10 +326,11 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
-                    : const Text(AppText.create),
+                    : Text(AppText.of(context).create),
               ),
             ],
           ),
@@ -337,7 +352,8 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
           child: TextField(
             controller: _searchCtrl,
             decoration: InputDecoration(
-              hintText: 'Search chats & channels...',
+              hintText: AppText.of(context)
+                  .tr('Search chats & channels...', 'Buscar chats e canais…'),
               prefixIcon: const Icon(Icons.search_rounded, size: 20),
               suffixIcon: _searchCtrl.text.isNotEmpty
                   ? IconButton(
@@ -375,7 +391,9 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                             color: AppColors.error, size: 40),
                         AppSpacing.gapSM,
                         Text(
-                          'Failed to load chats:\n${snapshot.error}',
+                          AppText.of(context).tr(
+                              'Failed to load chats:\n${snapshot.error}',
+                              'Não foi possível carregar os chats.'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 13),
                         ),
@@ -387,7 +405,8 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                                   NativeTelegramChannel.getMyChats(limit: 150);
                             });
                           },
-                          child: const Text('Retry'),
+                          child: Text(AppText.of(context)
+                              .tr('Retry', 'Tentar novamente')),
                         ),
                       ],
                     ),
@@ -421,8 +440,9 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                           color: isDark ? Colors.white30 : Colors.black26,
                         ),
                         AppSpacing.gapSM,
-                        const Text(
-                          'No linkable channels found',
+                        Text(
+                          AppText.of(context).tr('No linkable channels found',
+                              'Nenhum canal disponível para vincular'),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -431,8 +451,12 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                         AppSpacing.gapXS,
                         Text(
                           _searchCtrl.text.isNotEmpty
-                              ? 'Try refining your search query'
-                              : 'Channels must allow posting messages',
+                              ? AppText.of(context).tr(
+                                  'Try refining your search query',
+                                  'Tente buscar por outro termo')
+                              : AppText.of(context).tr(
+                                  'Channels must allow posting messages',
+                                  'O canal precisa permitir a publicação de mensagens'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,
@@ -450,14 +474,17 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
               return ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 itemCount: filteredChats.length,
-                separatorBuilder: (_, __) => const Divider(height: 1, thickness: 0.3),
+                separatorBuilder: (_, __) =>
+                    const Divider(height: 1, thickness: 0.3),
                 itemBuilder: (context, index) {
                   final chat = filteredChats[index];
                   final id = chat['id'].toString();
-                  final title = chat['title'] as String? ?? 'Untitled';
+                  final title = chat['title'] as String? ??
+                      AppText.of(context).tr('Untitled', 'Sem título');
                   final type = chat['type'] as String? ?? 'channel';
 
-                  final initial = title.isNotEmpty ? title[0].toUpperCase() : 'C';
+                  final initial =
+                      title.isNotEmpty ? title[0].toUpperCase() : 'C';
 
                   // Dynamic color based on title hash for premium look
                   final colorIndex = title.hashCode.abs() % 6;
@@ -465,14 +492,22 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                     AppColors.avatarBlueGradient,
                     AppColors.avatarGreenGradient,
                     AppColors.avatarRedGradient,
-                    const LinearGradient(colors: [AppColors.avatarViolet, AppColors.avatarViolet2]),
-                    const LinearGradient(colors: [AppColors.avatarOrange, AppColors.avatarOrange2]),
-                    const LinearGradient(colors: [AppColors.avatarCyan, AppColors.avatarCyan2]),
+                    const LinearGradient(colors: [
+                      AppColors.avatarViolet,
+                      AppColors.avatarViolet2
+                    ]),
+                    const LinearGradient(colors: [
+                      AppColors.avatarOrange,
+                      AppColors.avatarOrange2
+                    ]),
+                    const LinearGradient(
+                        colors: [AppColors.avatarCyan, AppColors.avatarCyan2]),
                   ];
                   final gradient = avatarColors[colorIndex];
 
                   return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     leading: Container(
                       width: 38,
                       height: 38,
@@ -500,7 +535,9 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                       ),
                     ),
                     subtitle: Text(
-                      type == 'supergroup' ? 'Supergroup' : 'Channel',
+                      type == 'supergroup'
+                          ? AppText.of(context).tr('Supergroup', 'Supergrupo')
+                          : AppText.of(context).tr('Channel', 'Canal'),
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark
@@ -510,17 +547,21 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                     ),
                     trailing: TextButton(
                       style: TextButton.styleFrom(
-                        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                        backgroundColor:
+                            AppColors.primary.withValues(alpha: 0.1),
                         foregroundColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                       ),
-                      onPressed: _isCreating ? null : () => _handleLinkChannel(id, title),
-                      child: const Text(
-                        'Link',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      onPressed: _isCreating
+                          ? null
+                          : () => _handleLinkChannel(id, title),
+                      child: Text(
+                        AppText.of(context).tr('Link', 'Vincular'),
+                        style: TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     ),
                   );
@@ -535,10 +576,13 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           width: double.infinity,
-          color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.02)
+              : Colors.black.withValues(alpha: 0.01),
           child: TextButton.icon(
             icon: const Icon(Icons.add_link_rounded, size: 18),
-            label: const Text('Link Channel Manually by ID'),
+            label: Text(AppText.of(context)
+                .tr('Link Channel Manually by ID', 'Vincular canal pelo ID')),
             onPressed: () {
               setState(() {
                 _showManualLink = true;
@@ -566,8 +610,9 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                   });
                 },
               ),
-              const Text(
-                'Link Channel Manually',
+              Text(
+                AppText.of(context)
+                    .tr('Link Channel Manually', 'Vincular canal manualmente'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -576,8 +621,9 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
             ],
           ),
           AppSpacing.gapSM,
-          const Text(
-            'Telegram Channel / Chat ID',
+          Text(
+            AppText.of(context).tr('Telegram Channel / Chat ID',
+                'ID do canal ou chat do Telegram'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -586,16 +632,18 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
           AppSpacing.gapXXS,
           TextField(
             controller: _manualIdCtrl,
-            decoration: const InputDecoration(
-              hintText: 'e.g., -1001948573627',
+            decoration: InputDecoration(
+              hintText: AppText.of(context)
+                  .tr('e.g., -1001948573627', 'Ex.: -1001948573627'),
               prefixIcon: Icon(Icons.tag_rounded, size: 18),
-              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
             keyboardType: TextInputType.number,
           ),
           AppSpacing.gapMD,
-          const Text(
-            'Display Title',
+          Text(
+            AppText.of(context).tr('Display Title', 'Nome de exibição'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -604,10 +652,12 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
           AppSpacing.gapXXS,
           TextField(
             controller: _manualTitleCtrl,
-            decoration: const InputDecoration(
-              hintText: 'e.g., My Telegram Backups',
+            decoration: InputDecoration(
+              hintText: AppText.of(context).tr(
+                  'e.g., My Telegram Backups', 'Ex.: Meus backups do Telegram'),
               prefixIcon: Icon(Icons.folder_rounded, size: 18),
-              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
           ),
           const Spacer(),
@@ -620,7 +670,7 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                     _showManualLink = false;
                   });
                 },
-                child: const Text('Back'),
+                child: Text(AppText.of(context).tr('Back', 'Voltar')),
               ),
               AppSpacing.hGapSM,
               ElevatedButton(
@@ -639,10 +689,11 @@ class _AddFolderDialogState extends ConsumerState<AddFolderDialog>
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
-                    : const Text('Link'),
+                    : Text(AppText.of(context).tr('Link', 'Vincular')),
               ),
             ],
           ),

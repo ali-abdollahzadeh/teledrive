@@ -46,8 +46,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 final photoPath = profile['photoPath'] as String?;
 
                 final fullName = '${firstName ?? ''} ${lastName ?? ''}'.trim();
-                final displayName =
-                    fullName.isNotEmpty ? fullName : AppText.telegramUser;
+                final displayName = fullName.isNotEmpty
+                    ? fullName
+                    : AppText.of(context).telegramUser;
 
                 final phoneText = phoneNumber != null && phoneNumber.isNotEmpty
                     ? '+$phoneNumber'
@@ -76,8 +77,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         _TelegramSettingsTile(
                           icon: Icons.laptop_mac,
                           iconBackground: const Color(0xFFFFA000),
-                          title: AppText.settingsTitleTheme,
-                          subtitle: AppText.settingsSubtitleTheme,
+                          title: AppText.of(context).settingsTitleTheme,
+                          subtitle: AppText.of(context).settingsSubtitleTheme,
                           trailing: DropdownButtonHideUnderline(
                             child: DropdownButton<ThemeMode>(
                               value: themeMode,
@@ -94,18 +95,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     value;
                                 await SettingsService.saveTheme(value);
                               },
-                              items: const [
+                              items: [
                                 DropdownMenuItem(
                                   value: ThemeMode.system,
-                                  child: Text(AppText.themeSystem),
+                                  child: Text(AppText.of(context).themeSystem),
                                 ),
                                 DropdownMenuItem(
                                   value: ThemeMode.dark,
-                                  child: Text(AppText.themeDark),
+                                  child: Text(AppText.of(context).themeDark),
                                 ),
                                 DropdownMenuItem(
                                   value: ThemeMode.light,
-                                  child: Text(AppText.themeLight),
+                                  child: Text(AppText.of(context).themeLight),
                                 ),
                               ],
                             ),
@@ -114,29 +115,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         _TelegramSettingsTile(
                           icon: Icons.lock_rounded,
                           iconBackground: const Color(0xFF31C754),
-                          title: AppText.settingsTitlePrivacy,
-                          subtitle: AppText.settingsSubtitlePrivacy,
+                          title: AppText.of(context).settingsTitlePrivacy,
+                          subtitle: AppText.of(context).settingsSubtitlePrivacy,
                           onTap: () => _showClearSessionDialog(context, ref),
                         ),
                         _TelegramSettingsTile(
                           icon: Icons.storage_rounded,
                           iconBackground: const Color(0xFF4A74F5),
-                          title: AppText.settingsTitleDataStorage,
-                          subtitle: AppText.settingsSubtitleDataStorage,
+                          title: AppText.of(context).settingsTitleDataStorage,
+                          subtitle:
+                              AppText.of(context).settingsSubtitleDataStorage,
                           onTap: () async {
                             try {
                               await NativeTelegramChannel.optimizeStorage();
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(AppText.cacheCleared),
+                                  SnackBar(
+                                    content:
+                                        Text(AppText.of(context).cacheCleared),
                                   ),
                                 );
                               }
                             } catch (e) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Error: $e')),
+                                  SnackBar(
+                                      content: Text(AppText.of(context).tr(
+                                          'Error: $e',
+                                          'Não foi possível limpar o cache.'))),
                                 );
                               }
                             }
@@ -145,7 +151,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         _TelegramSettingsTile(
                           icon: Icons.folder_rounded,
                           iconBackground: const Color(0xFF22AEEA),
-                          title: AppText.settingsTitleDownloadLocation,
+                          title:
+                              AppText.of(context).settingsTitleDownloadLocation,
                           subtitle: downloadLocation,
                           onTap: () async {
                             final result =
@@ -167,8 +174,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         _TelegramSettingsTile(
                           icon: Icons.privacy_tip_rounded,
                           iconBackground: const Color(0xFF8B5CF6),
-                          title: AppText.settingsTitlePrivacyPolicy,
-                          subtitle: AppText.settingsSubtitlePrivacyPolicy,
+                          title: AppText.of(context).settingsTitlePrivacyPolicy,
+                          subtitle:
+                              AppText.of(context).settingsSubtitlePrivacyPolicy,
                           onTap: () {
                             context.push(AppRoutes.privacyPolicy);
                           },
@@ -176,8 +184,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         _TelegramSettingsTile(
                           icon: Icons.description_rounded,
                           iconBackground: const Color(0xFFFFA000),
-                          title: AppText.settingsTitleTermsOfUse,
-                          subtitle: AppText.settingsSubtitleTermsOfUse,
+                          title: AppText.of(context).settingsTitleTermsOfUse,
+                          subtitle:
+                              AppText.of(context).settingsSubtitleTermsOfUse,
                           onTap: () {
                             context.push(AppRoutes.termsOfUse);
                           },
@@ -185,8 +194,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         _TelegramSettingsTile(
                           icon: Icons.code_rounded,
                           iconBackground: const Color(0xFF64748B),
-                          title: AppText.settingsTitleLicenses,
-                          subtitle: AppText.settingsSubtitleLicenses,
+                          title: AppText.of(context).settingsTitleLicenses,
+                          subtitle:
+                              AppText.of(context).settingsSubtitleLicenses,
                           onTap: () {
                             showLicensePage(
                               context: context,
@@ -202,8 +212,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         _TelegramSettingsTile(
                           icon: Icons.logout_rounded,
                           iconBackground: AppColors.error,
-                          title: AppText.settingsTitleLogOut,
-                          subtitle: AppText.settingsSubtitleLogOut,
+                          title: AppText.of(context).settingsTitleLogOut,
+                          subtitle: AppText.of(context).settingsSubtitleLogOut,
                           titleColor: AppColors.error,
                           onTap: () => _showLogoutDialog(context, ref),
                         ),
@@ -211,7 +221,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     AppSpacing.gapMD,
                     Text(
-                      'TeleDrive for Android  v${AppConstants.appVersion}\n Telegram Database Library (TDLib) integrated',
+                      AppText.of(context).tr(
+                          'TeleDrive for Android  v${AppConstants.appVersion}\n Telegram Database Library (TDLib) integrated',
+                          'TeleDrive para Android v${AppConstants.appVersion}\n Integração com a Telegram Database Library (TDLib)'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: isDark ? Colors.white38 : Colors.black45,
@@ -265,9 +277,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text(AppText.logOutDialogTitle),
-        content: const Text(
-          AppText.logOutDialogContent,
+        title: Text(AppText.of(context).logOutDialogTitle),
+        content: Text(
+          AppText.of(context).logOutDialogContent,
         ),
         actionsAlignment: MainAxisAlignment.end,
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -277,7 +289,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               foregroundColor: isDark ? Colors.white : Colors.black,
             ),
             onPressed: () => Navigator.pop(context),
-            child: const Text(AppText.cancel),
+            child: Text(AppText.of(context).cancel),
           ),
           AppSpacing.hGapXS,
           ElevatedButton(
@@ -295,7 +307,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 context.go(AppRoutes.welcome);
               }
             },
-            child: const Text(AppText.logOutConfirm),
+            child: Text(AppText.of(context).logOutConfirm),
           ),
         ],
       ),
@@ -307,9 +319,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text(AppText.clearSessionDialogTitle),
-        content: const Text(
-          AppText.clearSessionDialogContent,
+        title: Text(AppText.of(context).clearSessionDialogTitle),
+        content: Text(
+          AppText.of(context).clearSessionDialogContent,
         ),
         actionsAlignment: MainAxisAlignment.end,
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -319,7 +331,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               foregroundColor: isDark ? Colors.white : Colors.black,
             ),
             onPressed: () => Navigator.pop(context),
-            child: const Text(AppText.cancel),
+            child: Text(AppText.of(context).cancel),
           ),
           AppSpacing.hGapXS,
           ElevatedButton(
@@ -336,7 +348,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Navigator.pop(context);
               context.go(AppRoutes.welcome);
             },
-            child: const Text(AppText.clearSessionConfirm),
+            child: Text(AppText.of(context).clearSessionConfirm),
           ),
         ],
       ),

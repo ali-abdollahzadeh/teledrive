@@ -225,7 +225,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppText.welcomeHeadline,
+          AppText.of(context).welcomeHeadline,
           style: TextStyle(
             fontSize: 38,
             fontWeight: FontWeight.w900,
@@ -242,18 +242,18 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
               fontWeight: FontWeight.w400,
               fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             ),
-            children: const [
-              TextSpan(text: AppText.welcomeSubtitlePart1),
+            children: [
+              TextSpan(text: AppText.of(context).welcomeSubtitlePart1),
               TextSpan(
-                text: AppText.welcomeSubtitlePart2,
+                text: AppText.of(context).welcomeSubtitlePart2,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              TextSpan(text: AppText.welcomeSubtitlePart3),
+              TextSpan(text: AppText.of(context).welcomeSubtitlePart3),
               TextSpan(
-                text: AppText.welcomeSubtitlePart4,
+                text: AppText.of(context).welcomeSubtitlePart4,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              TextSpan(text: AppText.welcomeSubtitlePart5),
+              TextSpan(text: AppText.of(context).welcomeSubtitlePart5),
             ],
           ),
         ),
@@ -262,30 +262,30 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
   }
 
   Widget _buildFeaturesList() {
-    return const Column(
+    return Column(
       children: [
         FeatureRow(
           icon: Icons.shield_outlined,
-          title: AppText.featurePrivacyTitle,
-          subtitle: AppText.featurePrivacySubtitle,
+          title: AppText.of(context).featurePrivacyTitle,
+          subtitle: AppText.of(context).featurePrivacySubtitle,
         ),
         SizedBox(height: 28),
         FeatureRow(
           icon: Icons.all_inclusive_rounded,
-          title: AppText.featureSpaceTitle,
-          subtitle: AppText.featureSpaceSubtitle,
+          title: AppText.of(context).featureSpaceTitle,
+          subtitle: AppText.of(context).featureSpaceSubtitle,
         ),
         SizedBox(height: 28),
         FeatureRow(
           icon: Icons.speed_rounded,
-          title: AppText.featureFastTitle,
-          subtitle: AppText.featureFastSubtitle,
+          title: AppText.of(context).featureFastTitle,
+          subtitle: AppText.of(context).featureFastSubtitle,
         ),
         SizedBox(height: 28),
         FeatureRow(
           icon: Symbols.diamond_shine_sharp,
-          title: AppText.featureFoldersTitle,
-          subtitle: AppText.featureFoldersSubtitle,
+          title: AppText.of(context).featureFoldersTitle,
+          subtitle: AppText.of(context).featureFoldersSubtitle,
         ),
       ],
     );
@@ -313,8 +313,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                       borderRadius: BorderRadius.circular(28),
                     ),
                   ),
-                  child: const Text(
-                    AppText.getStarted,
+                  child: Text(
+                    AppText.of(context).getStarted,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -324,7 +324,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
               ),
               const SizedBox(height: 16),
               Text(
-                AppText.welcomeFooter,
+                AppText.of(context).welcomeFooter,
                 style: TextStyle(
                   fontSize: 13,
                   color:

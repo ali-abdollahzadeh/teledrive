@@ -1,9 +1,17 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/constants/app_text.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/presentation/providers/settings_provider.dart';
+
+const _localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  ...GlobalMaterialLocalizations.delegates,
+  CountryLocalizations.delegate,
+];
 
 class TeleDriveApp extends ConsumerStatefulWidget {
   const TeleDriveApp({super.key});
@@ -38,6 +46,8 @@ class _TeleDriveAppState extends ConsumerState<TeleDriveApp> {
 
     if (!_settingsLoaded) {
       return MaterialApp(
+        localizationsDelegates: _localizationsDelegates,
+        supportedLocales: AppText.supportedLocales,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
@@ -52,6 +62,8 @@ class _TeleDriveAppState extends ConsumerState<TeleDriveApp> {
 
     return MaterialApp.router(
       title: 'TeleDrive',
+      localizationsDelegates: _localizationsDelegates,
+      supportedLocales: AppText.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

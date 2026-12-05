@@ -26,9 +26,22 @@ class _LoginCredentialsScreenState
   final _formKey = GlobalKey<FormState>();
   final _phoneCtrl = TextEditingController();
 
+  String _countryCode = 'IT';
   String _countryName = 'Italy';
   String _countryFlag = '🇮🇹';
   String _dialCode = '+39';
+
+  @override
+  void initState() {
+    super.initState();
+    final deviceLocale = WidgetsBinding.instance.platformDispatcher.locale;
+    if (deviceLocale.countryCode == 'BR') {
+      _countryCode = 'BR';
+      _countryName = 'Brazil';
+      _countryFlag = '🇧🇷';
+      _dialCode = '+55';
+    }
+  }
 
   @override
   void dispose() {
@@ -45,7 +58,7 @@ class _LoginCredentialsScreenState
         bottomSheetHeight: MediaQuery.of(context).size.height * 0.75,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         inputDecoration: InputDecoration(
-          hintText: 'Search country',
+          hintText: AppText.of(context).tr('Search country', 'Buscar país'),
           prefixIcon: const Icon(Icons.search_rounded),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
@@ -54,6 +67,7 @@ class _LoginCredentialsScreenState
       ),
       onSelect: (Country country) {
         setState(() {
+          _countryCode = country.countryCode;
           _countryName = country.name;
           _countryFlag = country.flagEmoji;
           _dialCode = '+${country.phoneCode}';
@@ -93,7 +107,7 @@ class _LoginCredentialsScreenState
       if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(next.error!),
+            content: Text(AppText.of(context).authError(next.error!)),
             backgroundColor: AppColors.error,
           ),
         );
@@ -129,7 +143,7 @@ class _LoginCredentialsScreenState
                           children: [
                             const SizedBox(height: 220),
                             Text(
-                              AppText.signInWithTelegram,
+                              AppText.of(context).signInWithTelegram,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
@@ -137,7 +151,7 @@ class _LoginCredentialsScreenState
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              AppText.enterYourPhone,
+                              AppText.of(context).enterYourPhone,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: theme.textTheme.bodyMedium?.color
@@ -149,7 +163,10 @@ class _LoginCredentialsScreenState
 
                             // Reusable Country Field
                             CountryField(
-                              countryName: _countryName,
+                              countryName: CountryLocalizations.of(context)
+                                      ?.countryName(
+                                          countryCode: _countryCode) ??
+                                  _countryName,
                               countryFlag: _countryFlag,
                               onTap: _openCountryPicker,
                             ),

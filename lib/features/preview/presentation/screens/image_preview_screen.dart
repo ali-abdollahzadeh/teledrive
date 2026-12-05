@@ -29,12 +29,12 @@ class _ImagePreviewScreenState extends ConsumerState<ImagePreviewScreen> {
       if (!mounted) return;
       setState(() => _downloadedPath = path);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.imageDownloaded)),
+        SnackBar(content: Text(AppText.of(context).imageDownloaded)),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppText.downloadFailed}$e')),
+        SnackBar(content: Text('${AppText.of(context).downloadFailed}$e')),
       );
     } finally {
       if (mounted) setState(() => _isDownloading = false);
@@ -45,7 +45,7 @@ class _ImagePreviewScreenState extends ConsumerState<ImagePreviewScreen> {
     final path = _downloadedPath ?? file.localPath;
     if (path == null || path.isEmpty || !File(path).existsSync()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.downloadFirst)),
+        SnackBar(content: Text(AppText.of(context).downloadFirst)),
       );
       return;
     }
@@ -68,13 +68,13 @@ class _ImagePreviewScreenState extends ConsumerState<ImagePreviewScreen> {
           IconButton(
             icon: const Icon(Icons.share_rounded, color: Colors.white),
             onPressed: file == null ? null : () => _share(file),
-            tooltip: 'Share',
+            tooltip: AppText.of(context).share,
           ),
         ],
       ),
       body: Center(
         child: file == null
-            ? const Text(AppText.imageNotFound,
+            ? Text(AppText.of(context).imageNotFound,
                 style: TextStyle(color: Colors.white))
             : _buildImageBody(file),
       ),
@@ -98,8 +98,8 @@ class _ImagePreviewScreenState extends ConsumerState<ImagePreviewScreen> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          const Text(
-            AppText.downloadImageFirst,
+          Text(
+            AppText.of(context).downloadImageFirst,
             style: TextStyle(color: Colors.white38, fontSize: 13),
           ),
           const SizedBox(height: 24),
@@ -108,8 +108,9 @@ class _ImagePreviewScreenState extends ConsumerState<ImagePreviewScreen> {
             icon: Icon(_isDownloading
                 ? Icons.downloading_rounded
                 : Icons.download_rounded),
-            label:
-                Text(_isDownloading ? AppText.downloading : AppText.download),
+            label: Text(_isDownloading
+                ? AppText.of(context).downloading
+                : AppText.of(context).download),
           ),
         ],
       );

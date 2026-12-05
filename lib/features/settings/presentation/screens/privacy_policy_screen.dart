@@ -31,7 +31,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          AppText.privacyPolicyTitle,
+          AppText.of(context).privacyPolicyTitle,
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black,
             fontWeight: FontWeight.w600,
@@ -60,7 +60,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 ),
                 AppSpacing.gapXL,
                 Text(
-                  AppText.privacyCommitmentHeading,
+                  AppText.of(context).privacyCommitmentHeading,
                   style: TextStyle(
                     color: isDark ? Colors.white : Colors.black,
                     fontSize: 22,
@@ -70,7 +70,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 ),
                 AppSpacing.gapMD,
                 Text(
-                  AppText.privacyCommitmentBody,
+                  AppText.of(context).privacyCommitmentBody,
                   style: TextStyle(
                     color: isDark ? Colors.white70 : Colors.black87,
                     fontSize: 16,
@@ -79,50 +79,50 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 ),
                 AppSpacing.gapXL,
                 _PolicySection(
-                  title: AppText.privacySection1Title,
-                  description: AppText.privacySection1Body,
+                  title: AppText.of(context).privacySection1Title,
+                  description: AppText.of(context).privacySection1Body,
                   icon: Icons.no_accounts_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _PolicySection(
-                  title: AppText.privacySection2Title,
-                  description: AppText.privacySection2Body,
+                  title: AppText.of(context).privacySection2Title,
+                  description: AppText.of(context).privacySection2Body,
                   icon: Icons.smartphone_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _PolicySection(
-                  title: AppText.privacySection3Title,
-                  description: AppText.privacySection3Body,
+                  title: AppText.of(context).privacySection3Title,
+                  description: AppText.of(context).privacySection3Body,
                   icon: Icons.money_off_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _PolicySection(
-                  title: AppText.privacySection4Title,
-                  description: AppText.privacySection4Body,
+                  title: AppText.of(context).privacySection4Title,
+                  description: AppText.of(context).privacySection4Body,
                   icon: Icons.cloud_off_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _PolicySection(
-                  title: AppText.privacySection5Title,
-                  description: AppText.privacySection5Body,
+                  title: AppText.of(context).privacySection5Title,
+                  description: AppText.of(context).privacySection5Body,
                   icon: Icons.code_off_rounded,
                   isDark: isDark,
                 ),
                 AppSpacing.gapLG,
                 _PolicySection(
-                  title: AppText.privacySection6Title,
-                  description: AppText.privacySection6Body,
+                  title: AppText.of(context).privacySection6Title,
+                  description: AppText.of(context).privacySection6Body,
                   icon: Icons.flag_outlined,
                   isDark: isDark,
                 ),
                 AppSpacing.gapXXL,
                 Center(
                   child: Text(
-                    AppText.privacyLastUpdated,
+                    AppText.of(context).privacyLastUpdated,
                     style: TextStyle(
                       color: isDark ? Colors.white38 : Colors.black45,
                       fontSize: 14,

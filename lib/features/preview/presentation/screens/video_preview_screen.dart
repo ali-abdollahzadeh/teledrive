@@ -35,12 +35,12 @@ class _VideoPreviewScreenState extends ConsumerState<VideoPreviewScreen> {
       await _initPlayer(path);
       if (!mounted) return;
       setState(() => _downloadedPath = path);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(AppText.videoDownloaded)));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppText.of(context).videoDownloaded)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${AppText.downloadFailed}$e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${AppText.of(context).downloadFailed}$e')));
     } finally {
       if (mounted) setState(() => _isDownloading = false);
     }
@@ -55,8 +55,8 @@ class _VideoPreviewScreenState extends ConsumerState<VideoPreviewScreen> {
     if (file == null) return;
     final path = _downloadedPath ?? file.localPath;
     if (path == null || path.isEmpty || !File(path).existsSync()) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(AppText.downloadFirst)));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppText.of(context).downloadFirst)));
       return;
     }
     await SharePlus.instance
@@ -133,8 +133,8 @@ class _VideoPreviewScreenState extends ConsumerState<VideoPreviewScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    AppText.downloadToPlayVideo,
+                  Text(
+                    AppText.of(context).downloadToPlayVideo,
                     style: TextStyle(color: Colors.white38, fontSize: 13),
                   ),
                   const SizedBox(height: 24),
@@ -144,8 +144,8 @@ class _VideoPreviewScreenState extends ConsumerState<VideoPreviewScreen> {
                         ? Icons.downloading_rounded
                         : Icons.download_rounded),
                     label: Text(_isDownloading
-                        ? AppText.downloading
-                        : AppText.downloadToPlay),
+                        ? AppText.of(context).downloading
+                        : AppText.of(context).downloadToPlay),
                   ),
                 ],
               ),

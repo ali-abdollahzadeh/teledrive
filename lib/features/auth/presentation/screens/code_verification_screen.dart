@@ -48,7 +48,7 @@ class _CodeVerificationScreenState
   Future<void> _verify() async {
     if (_codeCtrl.text.trim().length < 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.pleaseEnterFullCode)),
+        SnackBar(content: Text(AppText.of(context).pleaseEnterFullCode)),
       );
       return;
     }
@@ -85,7 +85,7 @@ class _CodeVerificationScreenState
       if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(next.error!),
+            content: Text(AppText.of(context).authError(next.error!)),
             backgroundColor: AppColors.error,
           ),
         );
@@ -119,7 +119,7 @@ class _CodeVerificationScreenState
                         children: [
                           const SizedBox(height: 220),
                           Text(
-                            AppText.verifyCode,
+                            AppText.of(context).verifyCode,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w700,
@@ -127,7 +127,7 @@ class _CodeVerificationScreenState
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            '${AppText.codeSentTo}\n${widget.phoneNumber}',
+                            '${AppText.of(context).codeSentTo}\n${widget.phoneNumber}',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: theme.textTheme.bodyMedium?.color
@@ -147,8 +147,8 @@ class _CodeVerificationScreenState
                             children: [
                               Text(
                                 _canResend
-                                    ? AppText.didntReceiveCode
-                                    : '${AppText.resendIn} ${_countdown}s',
+                                    ? AppText.of(context).didntReceiveCode
+                                    : '${AppText.of(context).resendIn} ${_countdown}s',
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.textTheme.bodyMedium?.color
                                       ?.withValues(alpha: 0.7),
@@ -165,7 +165,7 @@ class _CodeVerificationScreenState
                                     _startCountdown();
                                   },
                                   child: Text(
-                                    AppText.resend,
+                                    AppText.of(context).resend,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.w600,
