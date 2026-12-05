@@ -14,6 +14,8 @@ import '../../../../services/platform/native_telegram_channel.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../drive/presentation/providers/drive_provider.dart'
+    show uploadProvider;
 import '../providers/settings_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -302,6 +304,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Navigator.pop(context);
 
               await ref.read(authProvider.notifier).logout();
+              if (mounted) ref.invalidate(uploadProvider);
 
               if (context.mounted) {
                 context.go(AppRoutes.welcome);

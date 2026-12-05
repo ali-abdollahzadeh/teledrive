@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import org.drinkless.tdlib.Client
 import org.drinkless.tdlib.TdApi
@@ -13,6 +14,7 @@ import java.io.FileOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Wraps the TDLib Java API (org.drinkless.tdlib) to manage Telegram authentication.
@@ -28,9 +30,13 @@ class TeleManager(private val context: Context) {
 
     companion object {
         private const val TAG = "TeleManager"
+        private const val UPLOAD_TIMEOUT_MS = 30L * 60L * 1000L
+        private const val UPLOAD_UNKNOWN =
+            "UPLOAD_STATUS_UNKNOWN: Check Telegram before attempting to send the file again."
     }
 
-    private var client: Client? = null
+    @Volatile private var client: Client? = null
+    private val clientGeneration = AtomicLong()
     private var apiId: Int = 0
     private var apiHash: String = ""
     private var isInitialized: Boolean = false
@@ -38,7 +44,37 @@ class TeleManager(private val context: Context) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     // Callbacks fired on main thread → TelegramPlugin → Flutter
-    var onAuthState: ((String) -> Unit)? = null
+    var onAuthState: ((Map<String, Any>) -> Unit)? = null
+    private val authRevision = AtomicLong()
+    private data class AuthSnapshot(
+        val state: String,
+        val revision: Long,
+        val codeInfo: TdApi.AuthenticationCodeInfo?,
+        val resendAt: Long
+    ) {
+        fun toMap(): Map<String, Any> {
+            val result = mutableMapOf<String, Any>("state" to state, "revision" to revision)
+            codeInfo?.let { code ->
+                result["deliveryType"] = code.type.javaClass.simpleName
+                result["canResend"] = code.nextType != null
+                val remaining = (resendAt - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+                result["retryAfterSeconds"] = ((remaining + 999) / 1000).toInt()
+            }
+            return result
+        }
+    }
+    @Volatile private var authSnapshot: AuthSnapshot? = null
+    fun currentAuthState(): Map<String, Any>? = authSnapshot?.toMap()
+
+    private data class UploadKey(val chatId: Long, val temporaryMessageId: Long)
+    private data class UploadOutcome(
+        val data: Map<String, Any>? = null,
+        val error: String? = null
+    )
+    // These maps are only accessed on the Android main looper.
+    private val pendingUploads = mutableMapOf<UploadKey, (UploadOutcome) -> Unit>()
+    private val outstandingUploads = mutableSetOf<(UploadOutcome) -> Unit>()
+    private val earlyUploadOutcomes = LinkedHashMap<UploadKey, UploadOutcome>()
     var onError: ((String) -> Unit)? = null
 
     // ---------- Public API ----------
@@ -64,6 +100,7 @@ class TeleManager(private val context: Context) {
         // If there's an existing client, close it first to release the td.binlog file lock
         if (client != null) {
             Log.d(TAG, "Closing existing TDLib client before re-init")
+            failPendingUploads()
             isClosing.set(true)
             val closeLatch = CountDownLatch(1)
             closeLatchRef = closeLatch
@@ -89,7 +126,9 @@ class TeleManager(private val context: Context) {
         // Suppress verbose TDLib logging (1 = errors only)
         Client.execute(TdApi.SetLogVerbosityLevel(1))
 
-        client = Client.create(::handleUpdate, null, null)
+        authSnapshot = null
+        val generation = clientGeneration.incrementAndGet()
+        client = Client.create({ obj -> handleUpdate(generation, obj) }, null, null)
         isInitialized = true
     }
 
@@ -98,6 +137,30 @@ class TeleManager(private val context: Context) {
 
     fun sendPhoneNumber(phone: String) {
         client?.send(TdApi.SetAuthenticationPhoneNumber(phone, null), ::handleResult)
+    }
+
+    fun resendCode(onSuccess: () -> Unit, onErr: (String) -> Unit) {
+        val active = client
+        val snapshot = authSnapshot
+        if (active == null || snapshot?.state != "authorizationStateWaitCode" ||
+            snapshot.codeInfo?.nextType == null
+        ) {
+            onErr("RESEND_UNAVAILABLE")
+            return
+        }
+        if (snapshot.resendAt > SystemClock.elapsedRealtime()) {
+            onErr("RESEND_TOO_EARLY")
+            return
+        }
+        active.send(TdApi.ResendAuthenticationCode(null)) { obj ->
+            mainHandler.post {
+                when (obj) {
+                    is TdApi.Ok -> onSuccess()
+                    is TdApi.Error -> onErr(obj.message)
+                    else -> onErr("RESEND_UNAVAILABLE")
+                }
+            }
+        }
     }
 
     fun checkCode(code: String) {
@@ -109,12 +172,16 @@ class TeleManager(private val context: Context) {
     }
 
     fun logout() {
+        authSnapshot = null
+        failPendingUploads()
         client?.send(TdApi.LogOut(), ::handleResult)
         client?.send(TdApi.Close(), ::handleResult)
         client = null
     }
 
     fun destroy() {
+        authSnapshot = null
+        failPendingUploads()
         client?.send(TdApi.Close(), ::handleResult)
         client = null
     }
@@ -332,40 +399,104 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
         onResult: (Map<String, Any>) -> Unit,
         onErr: (String) -> Unit
     ) {
-        var resolvedPath = filePath
-        if (resolvedPath.startsWith("file://")) {
-            resolvedPath = resolvedPath.substring(7)
+        val active = client
+        if (active == null) {
+            onErr("Telegram is not connected.")
+            return
         }
-        if (resolvedPath.startsWith("content://")) {
-            resolvedPath = resolveContentUriToFile(resolvedPath)
-        }
-
-        // Native defensive check: if resolved file size is > 2.0 GB, return a clear error
+        val rawPath = filePath.removePrefix("file://")
+        val resolvedPath = if (rawPath.startsWith("content://")) {
+            resolveContentUriToFile(rawPath)
+        } else rawPath
         val localFile = File(resolvedPath)
-        if (localFile.exists() && localFile.length() > 2L * 1024L * 1024L * 1024L) {
-            mainHandler.post { onErr("File size exceeds the 2.0 GB Telegram limit.") }
+        if (!localFile.isFile || !localFile.canRead()) {
+            onErr("UPLOAD_FILE_UNREADABLE: Select the file again.")
+            return
+        }
+        if (localFile.length() > 2L * 1024L * 1024L * 1024L) {
+            onErr("File size exceeds the 2.0 GB Telegram limit.")
             return
         }
 
-        val inputFile = TdApi.InputFileLocal(resolvedPath)
-        val content = TdApi.InputMessageDocument(inputFile, null, false, null)
         val sendMsg = TdApi.SendMessage().apply {
             this.chatId = chatId
-            this.inputMessageContent = content
+            this.inputMessageContent = TdApi.InputMessageDocument(
+                TdApi.InputFileLocal(resolvedPath), null, false, null
+            )
         }
-
-        client?.send(sendMsg) { obj ->
-            if (obj is TdApi.Message) {
-                val fileInfo = extractFileInfo(obj)
-                if (fileInfo != null) {
-                    mainHandler.post { onResult(fileInfo) }
-                } else {
-                    mainHandler.post { onResult(mapOf("messageId" to obj.id.toString(), "chatId" to obj.chatId.toString())) }
-                }
-            } else if (obj is TdApi.Error) {
-                mainHandler.post { onErr(obj.message) }
+        var finished = false
+        var key: UploadKey? = null
+        lateinit var complete: (UploadOutcome) -> Unit
+        val watchdog = Runnable { complete(UploadOutcome(error = UPLOAD_UNKNOWN)) }
+        complete = { outcome ->
+            if (!finished) {
+                finished = true
+                outstandingUploads.remove(complete)
+                key?.let { pendingUploads.remove(it) }
+                mainHandler.removeCallbacks(watchdog)
+                val data = outcome.data
+                if (data != null) onResult(data) else onErr(outcome.error ?: UPLOAD_UNKNOWN)
             }
         }
+        outstandingUploads.add(complete)
+        mainHandler.postDelayed(watchdog, UPLOAD_TIMEOUT_MS)
+        try {
+            active.send(sendMsg) { obj ->
+                mainHandler.post {
+                    if (finished) return@post
+                    if (client !== active) {
+                        complete(UploadOutcome(error = UPLOAD_UNKNOWN))
+                    } else when (obj) {
+                        is TdApi.Error -> complete(UploadOutcome(error = obj.message))
+                        is TdApi.Message -> when (val state = obj.sendingState) {
+                            null -> complete(confirmedUpload(obj))
+                            is TdApi.MessageSendingStateFailed ->
+                                complete(UploadOutcome(error = state.error.message))
+                            is TdApi.MessageSendingStatePending -> {
+                                val pendingKey = UploadKey(obj.chatId, obj.id)
+                                key = pendingKey
+                                val alreadyFinished = earlyUploadOutcomes.remove(pendingKey)
+                                if (alreadyFinished != null) complete(alreadyFinished)
+                                else pendingUploads[pendingKey] = complete
+                            }
+                            else -> complete(UploadOutcome(error = UPLOAD_UNKNOWN))
+                        }
+                        else -> complete(UploadOutcome(error = UPLOAD_UNKNOWN))
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            complete(UploadOutcome(error = UPLOAD_UNKNOWN))
+        }
+    }
+
+    private fun confirmedUpload(message: TdApi.Message): UploadOutcome {
+        val data = extractFileInfo(message)
+            ?: mapOf("messageId" to message.id.toString(), "chatId" to message.chatId.toString())
+        return UploadOutcome(data = data)
+    }
+
+    private fun finishUpload(generation: Long, chatId: Long, oldMessageId: Long, outcome: UploadOutcome) {
+        mainHandler.post {
+            if (generation != clientGeneration.get()) return@post
+            val key = UploadKey(chatId, oldMessageId)
+            val pending = pendingUploads.remove(key)
+            if (pending == null) {
+                // Buffer a small window in case the update is delivered before SendMessage's result.
+                earlyUploadOutcomes[key] = outcome
+                if (earlyUploadOutcomes.size > 32) {
+                    earlyUploadOutcomes.remove(earlyUploadOutcomes.keys.first())
+                }
+            } else {
+                pending(outcome)
+            }
+        }
+    }
+
+    private fun failPendingUploads() {
+        val outstanding = outstandingUploads.toList()
+        earlyUploadOutcomes.clear()
+        outstanding.forEach { complete -> complete(UploadOutcome(error = UPLOAD_UNKNOWN)) }
     }
 
     /**
@@ -490,10 +621,15 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
 
     // ---------- Update / result handlers ----------
 
-    private fun handleUpdate(obj: TdApi.Object) {
+    private fun handleUpdate(generation: Long, obj: TdApi.Object) {
+        if (generation != clientGeneration.get()) return
         when (obj) {
-            is TdApi.UpdateAuthorizationState -> handleAuthState(obj.authorizationState)
+            is TdApi.UpdateAuthorizationState -> handleAuthState(generation, obj.authorizationState)
             is TdApi.UpdateFile -> handleFileUpdate(obj.file)
+            is TdApi.UpdateMessageSendSucceeded ->
+                finishUpload(generation, obj.message.chatId, obj.oldMessageId, confirmedUpload(obj.message))
+            is TdApi.UpdateMessageSendFailed ->
+                finishUpload(generation, obj.message.chatId, obj.oldMessageId, UploadOutcome(error = obj.error.message))
             else -> Unit
         }
     }
@@ -507,15 +643,16 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
         }
     }
 
-    private fun handleAuthState(state: TdApi.AuthorizationState) {
+    private fun handleAuthState(generation: Long, state: TdApi.AuthorizationState) {
         Log.d(TAG, "Auth state: ${state.javaClass.simpleName}")
         when (state) {
             is TdApi.AuthorizationStateWaitTdlibParameters -> sendTdlibParameters()
             is TdApi.AuthorizationStateWaitPhoneNumber     -> notifyState("authorizationStateWaitPhoneNumber")
-            is TdApi.AuthorizationStateWaitCode            -> notifyState("authorizationStateWaitCode")
+            is TdApi.AuthorizationStateWaitCode ->
+                notifyState("authorizationStateWaitCode", state.codeInfo)
             is TdApi.AuthorizationStateWaitPassword        -> notifyState("authorizationStateWaitPassword")
             is TdApi.AuthorizationStateWaitRegistration    -> {
-                Log.d(TAG, "Auth state: WaitRegistration")
+                notifyState("authorizationStateWaitRegistration")
                 mainHandler.post { onError?.invoke("REGISTRATION_REQUIRED: An active Telegram account is required to proceed.") }
             }
             is TdApi.AuthorizationStateReady               -> notifyState("authorizationStateReady")
@@ -524,6 +661,9 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
                 // Release the close latch so initialize() can proceed with creating a new client
                 closeLatchRef?.countDown()
                 notifyState("authorizationStateClosed")
+                mainHandler.post {
+                    if (generation == clientGeneration.get()) failPendingUploads()
+                }
             }
             else -> Log.d(TAG, "Unhandled auth state: ${state.javaClass.simpleName}")
         }
@@ -537,8 +677,15 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
         }
     }
 
-    private fun notifyState(state: String) {
-        mainHandler.post { onAuthState?.invoke(state) }
+    private fun notifyState(state: String, codeInfo: TdApi.AuthenticationCodeInfo? = null) {
+        val snapshot = AuthSnapshot(
+            state,
+            authRevision.incrementAndGet(),
+            codeInfo,
+            SystemClock.elapsedRealtime() + (codeInfo?.timeout ?: 0).coerceAtLeast(0) * 1000L
+        )
+        authSnapshot = snapshot
+        mainHandler.post { onAuthState?.invoke(snapshot.toMap()) }
     }
 
     // ---------- TDLib parameters ----------
