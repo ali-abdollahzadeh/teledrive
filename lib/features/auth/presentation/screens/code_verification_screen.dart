@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -21,32 +22,19 @@ class CodeVerificationScreen extends ConsumerStatefulWidget {
 class _CodeVerificationScreenState
     extends ConsumerState<CodeVerificationScreen> {
   final _codeCtrl = TextEditingController();
-  int _countdown = 60;
-  bool _canResend = false;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _startCountdown();
-  }
-
-  void _startCountdown() {
-    Future.doWhile(() async {
-      await Future.delayed(const Duration(seconds: 1));
-      if (!mounted) return false;
-      setState(() {
-        _countdown--;
-        if (_countdown <= 0) {
-          _canResend = true;
-          _countdown = 0;
-        }
-      });
-      return _countdown > 0;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final retry = ref.read(authProvider).codeDelivery?.resendAt;
+      if (mounted && retry != null) setState(() {});
     });
   }
 
   Future<void> _verify() async {
-    if (_codeCtrl.text.trim().length < 5) {
+    if (_codeCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppText.of(context).pleaseEnterFullCode)),
       );
@@ -70,6 +58,7 @@ class _CodeVerificationScreenState
 
   @override
   void dispose() {
+    _timer?.cancel();
     _codeCtrl.dispose();
     super.dispose();
   }
@@ -78,6 +67,25 @@ class _CodeVerificationScreenState
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final isLoading = authState.isLoading;
+    final strings = AppText.of(context);
+    final delivery = authState.codeDelivery;
+    final resendAt = delivery?.resendAt;
+    final seconds = resendAt == null
+        ? 0
+        : ((resendAt.difference(DateTime.now()).inMilliseconds + 999) ~/ 1000)
+            .clamp(0, 3600);
+    final deliveryHint = switch (delivery?.type) {
+      'AuthenticationCodeTypeTelegramMessage' => strings.tr(
+          'Check Telegram on a device where you’re already signed in.',
+          'Confira o Telegram em um aparelho em que você já entrou.'),
+      'AuthenticationCodeTypeSms' ||
+      'AuthenticationCodeTypeSmsWord' ||
+      'AuthenticationCodeTypeSmsPhrase' =>
+        strings.tr(
+            'Check the SMS on this number.', 'Confira o SMS neste número.'),
+      _ => strings.tr('Follow Telegram’s instructions to get your code.',
+          'Siga as instruções do Telegram para receber seu código.'),
+    };
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -127,7 +135,7 @@ class _CodeVerificationScreenState
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            '${AppText.of(context).codeSentTo}\n${widget.phoneNumber}',
+                            '$deliveryHint\n${widget.phoneNumber}',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: theme.textTheme.bodyMedium?.color
@@ -141,40 +149,29 @@ class _CodeVerificationScreenState
                           _CodeField(controller: _codeCtrl),
                           const SizedBox(height: 24),
 
-                          // 4. Centered Resend Row
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _canResend
-                                    ? AppText.of(context).didntReceiveCode
-                                    : '${AppText.of(context).resendIn} ${_countdown}s',
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.textTheme.bodyMedium?.color
-                                      ?.withValues(alpha: 0.7),
-                                ),
+                          if (resendAt != null)
+                            seconds > 0
+                                ? Text('${strings.resendIn}${seconds}s')
+                                : TextButton(
+                                    onPressed: isLoading
+                                        ? null
+                                        : () async {
+                                            final sent = await ref
+                                                .read(authProvider.notifier)
+                                                .resendCode();
+                                            if (mounted && sent)
+                                              _codeCtrl.clear();
+                                          },
+                                    child: Text(strings.resend),
+                                  )
+                          else
+                            Text(
+                              strings.tr(
+                                'Telegram isn’t offering another code right now.',
+                                'O Telegram não permite reenviar o código no momento.',
                               ),
-                              if (_canResend) ...[
-                                const SizedBox(width: 8),
-                                GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      _countdown = 60;
-                                      _canResend = false;
-                                    });
-                                    _startCountdown();
-                                  },
-                                  child: Text(
-                                    AppText.of(context).resend,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                              textAlign: TextAlign.center,
+                            ),
                           const SizedBox(height: 120),
                         ],
                       ),
@@ -261,12 +258,9 @@ class _CodeField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       autofocus: true,
-      keyboardType: TextInputType.number,
+      keyboardType: TextInputType.text,
+      autofillHints: const [AutofillHints.oneTimeCode],
       textAlign: TextAlign.center, // Center the code visually
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(5), // Limits to 5 digits
-      ],
       style: theme.textTheme.titleLarge?.copyWith(
         fontWeight: FontWeight.w600,
         letterSpacing: 8.0, // Adds nice spacing between the numbers
@@ -274,7 +268,7 @@ class _CodeField extends StatelessWidget {
       decoration: InputDecoration(
         filled: true,
         fillColor: theme.colorScheme.surfaceContainer,
-        hintText: '• • • • •', // Visual hint
+        hintText: AppText.of(context).verificationCode,
         hintStyle: TextStyle(
           letterSpacing: 8.0,
           color: theme.hintColor.withValues(alpha: 0.5),

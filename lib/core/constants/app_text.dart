@@ -800,6 +800,14 @@ class AppStrings {
   String get ok => tr(AppText.ok, "OK");
 
   String authError(String error) {
+    if (error.contains('RESEND_UNAVAILABLE')) {
+      return tr('Telegram isn’t offering another code right now.',
+          'O Telegram não permite reenviar o código no momento.');
+    }
+    if (error.contains('RESEND_TOO_EARLY')) {
+      return tr('Wait for the timer before requesting another code.',
+          'Aguarde a contagem terminar antes de pedir outro código.');
+    }
     if (error.contains('FLOOD_WAIT')) {
       return tr('Too many attempts. Wait and try again.',
           'Muitas tentativas. Aguarde e tente novamente.');

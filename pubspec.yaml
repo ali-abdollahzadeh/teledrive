@@ -1,7 +1,7 @@
 name: tele_drive
 description: Use TeleDrive as your private cloud drive.
 publish_to: 'none'
-version: 1.4.0+16
+version: 1.4.1+17
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

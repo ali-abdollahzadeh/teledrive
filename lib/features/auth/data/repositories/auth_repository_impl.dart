@@ -5,155 +5,108 @@ import '../../../../services/platform/native_telegram_channel.dart';
 import '../../../../services/storage/secure_storage_service.dart';
 import '../../../../core/constants/app_constants.dart';
 
-/// Real Telegram authentication via TDLib through the native Kotlin bridge.
-///
-/// Telegram api_id and api_hash are stored on the Android native side.
-/// Flutter only sends the user's phone number, login code, and 2FA password.
-///
-/// Auth flow driven by TDLib auth state stream:
-///   authorizationStateWaitPhoneNumber → ready for phone
-///   authorizationStateWaitCode        → code sent to Telegram app
-///   authorizationStateWaitPassword    → 2FA password required
-///   authorizationStateReady           → logged in
+/// Real Telegram authentication via TDLib. Credentials remain on the device.
 class AuthRepositoryImpl implements AuthRepository {
   final SecureStorageService _storage;
-
-  StreamSubscription<Map<String, dynamic>>? _sub;
-
   AuthRepositoryImpl(this._storage);
 
-  // ---------- AuthRepository interface ----------
+  static const _phone = 'authorizationStateWaitPhoneNumber';
+  static const _code = 'authorizationStateWaitCode';
+  static const _password = 'authorizationStateWaitPassword';
+  static const _ready = 'authorizationStateReady';
+  static const _loginStates = {
+    _phone,
+    _code,
+    _password,
+    _ready,
+    'authorizationStateWaitRegistration'
+  };
 
   @override
   Future<bool> hasSession() async {
     final isLoggedIn = await _storage.read(StorageKeys.isLoggedIn);
     final phone = await _storage.read(StorageKeys.phone);
-
     return isLoggedIn == 'true' && phone != null && phone.isNotEmpty;
   }
 
   @override
-  Future<void> sendCode({
-    required String phone,
-  }) async {
-    final cleanPhone = phone.trim();
-
-    if (cleanPhone.isEmpty) {
-      throw ArgumentError('Phone number cannot be empty.');
-    }
-
-    await _storage.write(StorageKeys.phone, cleanPhone);
-
-    // Start listening BEFORE initialize() so we never miss the first event.
-    // TDLib fires authorizationStateWaitPhoneNumber very quickly after init,
-    // and a broadcast stream does not replay past events — so the listener
-    // must already be attached when the event arrives.
-    _subscribeToAuthStream();
-
-    // Arm the future BEFORE calling initialize(), same reason as above.
-    final waitForPhone = _waitForState(
-      'authorizationStateWaitPhoneNumber',
+  Future<AuthCodeDelivery> sendCode({required String phone}) async {
+    final number = phone.trim();
+    if (number.isEmpty) throw ArgumentError('Phone number is required.');
+    final previousPhone = await _storage.read(StorageKeys.phone);
+    final initial = await _runAndWait(
+      _loginStates,
+      NativeTelegramChannel.initialize,
       timeout: 30,
     );
+    if (initial['state'] == _ready) {
+      throw StateError('Telegram already has an active session.');
+    }
+    if (initial['state'] == _code && previousPhone == number) {
+      return AuthCodeDelivery.fromNative(initial);
+    }
+    final challenge = await _runAndWait(
+      {_code},
+      () => NativeTelegramChannel.sendPhoneNumber(number),
+      afterRevision: (initial['revision'] as num?)?.toInt(),
+    );
+    await _storage.write(StorageKeys.phone, number);
+    return AuthCodeDelivery.fromNative(challenge);
+  }
 
-    // Initialize TDLib (native side reads api_id/api_hash from BuildConfig).
-    await NativeTelegramChannel.initialize();
-
-    // Now await the already-armed future.
-    await waitForPhone;
-
-    // Send the phone number — Telegram will deliver the login code.
-    await NativeTelegramChannel.sendPhoneNumber(cleanPhone);
-
-    // Wait for TDLib to confirm the code was sent.
-    await _waitForState('authorizationStateWaitCode', timeout: 25);
+  @override
+  Future<AuthCodeDelivery> resendCode() async {
+    final previous = await NativeTelegramChannel.getAuthState();
+    if (previous?['state'] != _code || previous?['canResend'] != true) {
+      throw StateError('RESEND_UNAVAILABLE');
+    }
+    final challenge = await _runAndWait(
+      {_code},
+      NativeTelegramChannel.resendCode,
+      afterRevision: (previous?['revision'] as num?)?.toInt(),
+    );
+    return AuthCodeDelivery.fromNative(challenge);
   }
 
   @override
   Future<bool> verifyCode(String code) async {
-    final cleanCode = code.trim();
-
-    if (cleanCode.isEmpty) {
-      throw ArgumentError('Login code cannot be empty.');
-    }
-
-    await NativeTelegramChannel.checkCode(cleanCode);
-
-    final state = await _waitForAnyOf([
-      'authorizationStateReady',
-      'authorizationStateWaitPassword',
-    ], timeout: 25);
-
-    if (state == 'authorizationStateReady') {
-      await _onAuthenticated();
-      return true;
-    }
-
-    // authorizationStateWaitPassword means 2FA is needed.
-    return false;
+    if (code.trim().isEmpty) throw ArgumentError('Login code is required.');
+    final state = await _runAndWait(
+      {_ready, _password},
+      () => NativeTelegramChannel.checkCode(code.trim()),
+    );
+    if (state['state'] != _ready) return false;
+    await _storage.write(StorageKeys.isLoggedIn, 'true');
+    return true;
   }
 
   @override
   Future<bool> verifyPassword(String password) async {
-    if (password.isEmpty) {
-      throw ArgumentError('Password cannot be empty.');
-    }
-
-    await NativeTelegramChannel.checkPassword(password);
-
-    final state = await _waitForState(
-      'authorizationStateReady',
-      timeout: 25,
+    if (password.isEmpty) throw ArgumentError('Password is required.');
+    await _runAndWait(
+      {_ready},
+      () => NativeTelegramChannel.checkPassword(password),
     );
-
-    if (state == 'authorizationStateReady') {
-      await _onAuthenticated();
-      return true;
-    }
-
-    return false;
+    await _storage.write(StorageKeys.isLoggedIn, 'true');
+    return true;
   }
 
   @override
   Future<void> logout() async {
-    await _sub?.cancel();
-    _sub = null;
-
     await NativeTelegramChannel.logout();
-
-    // This deletes app-side stored values such as phone/isLoggedIn.
-    // TDLib logout should clear Telegram session on the native side.
     await _storage.deleteAll();
   }
 
   @override
   Future<bool> restoreSession() async {
-    // Subscribe first, then arm future, then initialize — same ordering fix
-    // as sendCode() to avoid missing the very first TDLib auth state event.
-    _subscribeToAuthStream();
-
-    final waitForState = _waitForAnyOf([
-      'authorizationStateReady',
-      'authorizationStateWaitPhoneNumber',
-      'authorizationStateWaitCode',
-      'authorizationStateWaitPassword',
-    ], timeout: 20);
-
-    // Initialize TDLib using native BuildConfig credentials.
-    // If a valid TDLib session exists on disk, TDLib should move to Ready.
-    await NativeTelegramChannel.initialize();
-
     try {
-      final state = await waitForState;
-
-      final isReady = state == 'authorizationStateReady';
-
-      if (isReady) {
-        await _storage.write(StorageKeys.isLoggedIn, 'true');
-      } else {
-        await _storage.write(StorageKeys.isLoggedIn, 'false');
-      }
-
+      final state = await _runAndWait(
+        _loginStates,
+        NativeTelegramChannel.initialize,
+        timeout: 20,
+      );
+      final isReady = state['state'] == _ready;
+      await _storage.write(StorageKeys.isLoggedIn, isReady ? 'true' : 'false');
       return isReady;
     } catch (_) {
       await _storage.write(StorageKeys.isLoggedIn, 'false');
@@ -161,75 +114,55 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  // ---------- Private helpers ----------
-
-  void _subscribeToAuthStream() {
-    _sub?.cancel();
-
-    _sub = NativeTelegramChannel.authStateStream.listen(
-      (event) {
-        // This subscription keeps the stream active.
-        // State-specific waiting is handled by _waitForAnyOf().
-      },
-      onError: (_) {
-        // Errors are handled by _waitForAnyOf() listeners.
-      },
-    );
-  }
-
-  Future<String> _waitForState(
-    String expectedState, {
-    required int timeout,
+  /// Arm the stream before the command and read the native snapshot after it.
+  /// A snapshot closes the race with Flutter registering the event channel;
+  /// revisions prevent an old code challenge satisfying a resend.
+  Future<Map<String, dynamic>> _runAndWait(
+    Set<String> states,
+    Future<void> Function() command, {
+    int timeout = 25,
+    int? afterRevision,
   }) async {
-    return _waitForAnyOf([expectedState], timeout: timeout);
-  }
+    final settled = Completer<Map<String, dynamic>>();
+    void fail(Object error, [StackTrace? stackTrace]) {
+      if (!settled.isCompleted) settled.completeError(error, stackTrace);
+    }
 
-  Future<String> _waitForAnyOf(
-    List<String> states, {
-    required int timeout,
-  }) async {
-    final completer = Completer<String>();
-    late StreamSubscription<Map<String, dynamic>> sub;
+    void accept(Map<String, dynamic>? event) {
+      if (event == null || settled.isCompleted) return;
+      final state = event['state'];
+      if (event['type'] == 'error') {
+        fail(Exception(event['message'] ?? 'Unknown Telegram error'));
+      } else if (states.contains(state) &&
+          (afterRevision == null ||
+              ((event['revision'] as num?)?.toInt() ?? -1) > afterRevision)) {
+        settled.complete(event);
+      }
+    }
 
-    sub = NativeTelegramChannel.authStateStream.listen(
-      (event) {
-        if (event['type'] == 'authState') {
-          final state = event['state'] as String? ?? '';
-
-          if (states.contains(state) && !completer.isCompleted) {
-            completer.complete(state);
-            sub.cancel();
-          }
-        } else if (event['type'] == 'error' && !completer.isCompleted) {
-          final message =
-              event['message'] as String? ?? 'Unknown Telegram error';
-          completer.completeError(Exception(message));
-          sub.cancel();
-        }
-      },
-      onError: (error) {
-        if (!completer.isCompleted) {
-          completer.completeError(error);
-          sub.cancel();
-        }
-      },
+    final subscription = NativeTelegramChannel.authStateStream.listen(
+      accept,
+      onError: (Object error, StackTrace stack) => fail(error, stack),
     );
-
-    return completer.future.timeout(
+    final timer = Timer(
       Duration(seconds: timeout),
-      onTimeout: () {
-        sub.cancel();
-        throw TimeoutException(
-          'Telegram auth timed out waiting for: $states',
-        );
-      },
+      () => fail(TimeoutException('Telegram auth timed out')),
     );
-  }
-
-  Future<void> _onAuthenticated() async {
-    await _storage.write(StorageKeys.isLoggedIn, 'true');
-
-    await _sub?.cancel();
-    _sub = null;
+    try {
+      // Listen to both futures immediately to capture a rapid terminal state/error.
+      final results = await Future.wait<Object?>([
+        settled.future,
+        Future<void>.sync(command).then<Object?>((_) async {
+          if (!settled.isCompleted) {
+            accept(await NativeTelegramChannel.getAuthState());
+          }
+          return null;
+        }),
+      ], eagerError: true);
+      return results.first as Map<String, dynamic>;
+    } finally {
+      timer.cancel();
+      await subscription.cancel();
+    }
   }
 }

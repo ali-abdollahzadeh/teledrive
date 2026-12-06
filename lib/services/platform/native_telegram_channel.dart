@@ -53,6 +53,17 @@ class NativeTelegramChannel {
     }
   }
 
+  static Future<Map<String, dynamic>?> getAuthState() =>
+      _method.invokeMapMethod<String, dynamic>('getAuthState');
+
+  static Future<void> resendCode() async {
+    try {
+      await _method.invokeMethod('resendCode');
+    } on PlatformException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
   /// Submit the verification code the user received.
   static Future<void> checkCode(String code) async {
     try {
