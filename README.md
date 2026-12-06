@@ -1,6 +1,8 @@
 # TeleDrive
 
-TeleDrive is an open-source Android application built with Flutter and Kotlin that turns a Telegram account into a personal cloud drive. It uses Telegram's official API through TDLib to upload, organize, preview, search, and download files stored in Saved Messages and private channels.
+TeleDrive by Ali Abdollahzadeh is an open-source Android application built with Flutter and Kotlin that turns a Telegram account into a personal cloud drive. It uses Telegram's official API through TDLib to upload, organize, preview, search, and download files stored in Saved Messages and private channels.
+
+[Official TeleDrive website](https://teledrive.aliabdollahzadeh.dev/) · [Google Play](https://play.google.com/store/apps/details?id=dev.aliabdollahzadeh.teledrive)
 
 <div align="center">
 
