@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeleDrive | Gerenciador de arquivos do Telegram para Android</title>
+<meta name="description" content="Organize arquivos das Mensagens Salvas e de canais privados do Telegram no Android. Conheça o TeleDrive de Ali Abdollahzadeh.">
+<link rel="canonical" href="https://teledrive.aliabdollahzadeh.dev/pt-br/">
+<link rel="alternate" hreflang="en" href="https://teledrive.aliabdollahzadeh.dev/">
+    <link rel="alternate" hreflang="pt-BR" href="https://teledrive.aliabdollahzadeh.dev/pt-br/">
+    <link rel="alternate" hreflang="x-default" href="https://teledrive.aliabdollahzadeh.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TeleDrive | Gerenciador de arquivos do Telegram para Android">
+<meta property="og:description" content="Organize arquivos das Mensagens Salvas e de canais privados do Telegram no Android. Conheça o TeleDrive de Ali Abdollahzadeh.">
+<meta property="og:url" content="https://teledrive.aliabdollahzadeh.dev/pt-br/">
+<style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #ffffff;
+            color: #202b36;
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .topbar {
+            width: 100%;
+            border-bottom: 1px solid #e6ecf1;
+            background: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .nav {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #168acd;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #35a7e8, #168acd);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(22, 138, 205, 0.25);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            font-size: 15px;
+            color: #52616f;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: #168acd;
+        }
+
+        .hero {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 90px 24px 70px;
+            text-align: center;
+        }
+
+        .app-logo {
+            width: 118px;
+            height: 118px;
+            margin: 0 auto 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #168acd);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 52px;
+            font-weight: 800;
+            box-shadow: 0 18px 45px rgba(22, 138, 205, 0.25);
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            line-height: 1.12;
+            color: #1f2933;
+            margin-bottom: 18px;
+            letter-spacing: -0.03em;
+        }
+
+        .hero .subtitle {
+            max-width: 780px;
+            margin: 0 auto 34px;
+            font-size: 20px;
+            color: #52616f;
+        }
+
+        .hero .subtitle a {
+            color: #0e6394;
+            text-decoration: underline;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 58px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            padding: 0 24px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 700;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #168acd;
+            color: #ffffff;
+            box-shadow: 0 10px 22px rgba(22, 138, 205, 0.22);
+        }
+
+        .btn-primary:hover {
+            background: #0f7fbd;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            color: #168acd;
+            background: #eef8fe;
+        }
+
+        .btn-secondary:hover {
+            background: #dff1fb;
+        }
+
+        .preview-wrap {
+            display: flex;
+            justify-content: center;
+        }
+
+        .phone {
+            width: 310px;
+            min-height: 590px;
+            padding: 14px;
+            border-radius: 42px;
+            background: #1f2933;
+            box-shadow: 0 30px 80px rgba(31, 41, 51, 0.22);
+        }
+
+        .phone-screen {
+            min-height: 562px;
+            border-radius: 32px;
+            overflow: hidden;
+            background: #f4f8fb;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .screen-header {
+            background: #168acd;
+            color: #ffffff;
+            padding: 22px 18px 18px;
+            text-align: left;
+        }
+
+        .screen-header small {
+            opacity: 0.85;
+            font-size: 13px;
+        }
+
+        .screen-header h2 {
+            font-size: 24px;
+            margin-top: 4px;
+            line-height: 1.2;
+        }
+
+        .file-list {
+            padding: 18px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .file-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 18px rgba(31, 41, 51, 0.06);
+            text-align: left;
+        }
+
+        .file-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: #eef8fe;
+            color: #168acd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .file-card h3 {
+            font-size: 14px;
+            color: #1f2933;
+            line-height: 1.3;
+        }
+
+        .file-card p {
+            font-size: 12px;
+            color: #7b8794;
+            margin-top: 2px;
+        }
+
+        .section {
+            border-top: 1px solid #e6ecf1;
+            padding: 76px 24px;
+        }
+
+        .section-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .section h2 {
+            text-align: center;
+            font-size: 36px;
+            line-height: 1.2;
+            margin-bottom: 14px;
+            color: #1f2933;
+            letter-spacing: -0.02em;
+        }
+
+        .section-intro {
+            max-width: 720px;
+            margin: 0 auto 42px;
+            text-align: center;
+            color: #52616f;
+            font-size: 18px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature {
+            padding: 30px 24px;
+            border-radius: 24px;
+            background: #ffffff;
+            border: 1px solid #e6ecf1;
+            text-align: center;
+            transition: 0.2s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(31, 41, 51, 0.08);
+        }
+
+        .feature-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #eef8fe;
+            color: #168acd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .feature h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #1f2933;
+        }
+
+        .feature p {
+            color: #52616f;
+            font-size: 15px;
+        }
+
+        .info-band {
+            background: #eef8fe;
+        }
+
+        .simple-box {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 36px;
+            border-radius: 28px;
+            background: #ffffff;
+            border: 1px solid #d9eefb;
+            text-align: center;
+        }
+
+        .simple-box h2 {
+            margin-bottom: 14px;
+        }
+
+        .simple-box p {
+            color: #52616f;
+            font-size: 17px;
+            margin-bottom: 24px;
+        }
+
+        .footer {
+            padding: 34px 24px;
+            background: #1f2933;
+            color: #cbd5df;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .footer a {
+            color: #ffffff;
+            opacity: 0.9;
+        }
+
+        .footer a:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 860px) {
+            .nav {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .nav-links {
+                gap: 18px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero {
+                padding-top: 62px;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+            .hero .subtitle {
+                font-size: 18px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .app-logo {
+                width: 96px;
+                height: 96px;
+                font-size: 42px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .phone {
+                width: 100%;
+                max-width: 310px;
+            }
+        }
+    @media(max-width:640px){.topbar .nav{flex-wrap:wrap;gap:.45rem}.topbar .nav-links{flex-wrap:wrap;gap:.8rem}}
+    .guide article{max-width:740px;margin:auto;padding:3rem 1.25rem}.guide h2{margin-top:1.75rem}.guide p,.guide ol,.guide ul{margin:.65rem 0 1rem}.guide li{margin:.45rem 0}.guide ol,.guide ul{padding-left:1.4rem}.guide article a:not(.btn){color:#075b86;text-decoration:underline}.guide .eyebrow{font-weight:700;color:#075b86}.guide aside{padding:1rem;background:#edf6fb;border:1px solid #d6e5ef;border-radius:12px;margin:1.25rem 0}
+</style>
+</head>
+<body><header class="topbar"><nav class="nav" aria-label="Navegação"><a class="brand" href="/pt-br/"><span class="brand-icon" aria-hidden="true">T</span>TeleDrive</a><div class="nav-links"><a href="/pt-br/guia/organizar-arquivos-telegram/">Guia</a><a href="/support/pt-br/">Ajuda</a><a href="/" lang="en">English</a></div></nav></header><main class="guide"><article><p class="eyebrow">Projeto independente · Android</p>
+<h1>Organize seus arquivos do Telegram no Android</h1>
+<p>O TeleDrive de Ali Abdollahzadeh é um gerenciador de arquivos de código aberto. Envie, organize, visualize formatos compatíveis e baixe arquivos das Mensagens Salvas e dos canais privados que você administra.</p>
+<p><a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=dev.aliabdollahzadeh.teledrive&amp;hl=pt_BR&amp;referrer=utm_source%3Dteledrive_site%26utm_medium%3Dorganic%26utm_campaign%3Dbr_home">Instalar no Google Play</a> <a href="https://github.com/ali-abdollahzadeh/teledrive">Ver código no GitHub</a></p>
+<h2>Escolha onde guardar cada arquivo</h2><p>Use as Mensagens Salvas para arquivos pessoais ou separe documentos por projeto usando canais privados como pastas no TeleDrive. A versão para Android está disponível em português do Brasil.</p>
+<aside><strong>Você precisa de uma conta do Telegram.</strong> Não é necessário criar uma conta do TeleDrive. Os arquivos ficam no Telegram e estão sujeitos aos limites da sua conta. O TeleDrive não tem vínculo com o Telegram.</aside>
+<h2>Comece pelo seu primeiro arquivo</h2><p><a href="/pt-br/guia/organizar-arquivos-telegram/">Compare Mensagens Salvas e canais privados e faça um teste com um PDF.</a> Se o código de acesso não chegar, consulte a <a href="/support/pt-br/">ajuda em português</a>.</p></article></main>
+<footer class="footer"><p>© 2026 TeleDrive · Ali Abdollahzadeh</p><div class="footer-links"><a href="/privacy/" lang="en">Privacidade (em inglês)</a><a href="/support/pt-br/">Ajuda</a></div></footer>
+</body></html>
