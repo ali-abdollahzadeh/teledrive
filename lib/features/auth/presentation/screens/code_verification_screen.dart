@@ -127,7 +127,7 @@ class _CodeVerificationScreenState
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            '${AppText.of(context).codeSentTo}\n${widget.phoneNumber}',
+                            '${AppText.of(context).codeSentTo}\n${widget.phoneNumber}\n${AppText.of(context).verificationDeliveryHint}',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: theme.textTheme.bodyMedium?.color
