@@ -1,0 +1,31 @@
+name: Android debug validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Flutter
+        run: |
+          git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Fetch dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Flutter checks
+        run: |
+          flutter analyze
+          flutter test
+      - name: Build debug APK without Telegram credentials
+        run: flutter build apk --debug --no-pub

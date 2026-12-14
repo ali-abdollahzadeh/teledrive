@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tele_drive/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:tele_drive/features/auth/domain/repositories/auth_repository.dart';
 import 'package:tele_drive/services/storage/secure_storage_service.dart';
 
 void main() {
@@ -67,6 +68,10 @@ void main() {
     final first = await repository.sendCode(phone: phone);
     expect(first.type, 'AuthenticationCodeTypeTelegramMessage');
     expect(first.resendAt, isNotNull);
+    final recoveredCode = await repository.recoverSession();
+    expect(recoveredCode.step, AuthRecoveryStep.code);
+    expect(recoveredCode.phone, phone);
+    expect(recoveredCode.delivery?.type, first.type);
     final existing = await repository.sendCode(phone: phone);
     expect(existing.type, first.type);
     expect(commands.where((method) => method == 'sendPhoneNumber').length, 1);
@@ -76,7 +81,12 @@ void main() {
     await expectLater(repository.resendCode(), throwsStateError);
     expect(commands.where((method) => method == 'resendCode').length, 1);
     expect(await repository.verifyCode('12345'), isFalse);
+    expect((await repository.recoverSession()).step, AuthRecoveryStep.password);
     expect(await repository.verifyPassword('test-only'), isTrue);
     expect(await repository.hasSession(), isTrue);
+    expect((await repository.recoverSession()).step, AuthRecoveryStep.ready);
+    current = {'state': 'authorizationStateWaitPhoneNumber', 'revision': 6};
+    expect((await repository.recoverSession()).step, AuthRecoveryStep.signedOut);
+    expect(await repository.hasSession(), isFalse);
   });
 }

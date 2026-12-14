@@ -25,7 +25,17 @@ abstract class AuthRepository {
 
   /// Restore an existing TDLib session.
   /// Returns true if TDLib reaches authorizationStateReady.
-  Future<bool> restoreSession();
+  Future<AuthRecovery> recoverSession();
+}
+
+enum AuthRecoveryStep { signedOut, code, password, ready }
+
+class AuthRecovery {
+  final AuthRecoveryStep step;
+  final String phone;
+  final AuthCodeDelivery? delivery;
+
+  const AuthRecovery(this.step, {this.phone = '', this.delivery});
 }
 
 /// The allowed delivery route and resend timing for the current challenge.

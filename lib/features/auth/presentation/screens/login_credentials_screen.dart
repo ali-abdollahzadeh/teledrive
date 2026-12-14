@@ -197,7 +197,7 @@ class _LoginCredentialsScreenState
                       top: 8,
                       left: 4,
                       child: IconButton(
-                        onPressed: () => context.pop(),
+                        onPressed: () => context.go(AppRoutes.welcome),
                         icon: Icon(
                           Icons.arrow_back_rounded,
                           color: isDark

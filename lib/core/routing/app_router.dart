@@ -20,7 +20,7 @@ import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/settings/presentation/screens/privacy_policy_screen.dart';
 import '../../features/settings/presentation/screens/terms_of_use_screen.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
-import '../../services/storage/secure_storage_service.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
 
 // Route names
 class AppRoutes {
@@ -54,7 +54,7 @@ const String _devTargetRoute = AppRoutes.drive;
 // ==========================================
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  var isRestoringSession = false;
+  Future<AuthRecoveryStep>? boot;
 
   return GoRouter(
     // 1. Boot directly into the screen you are designing
@@ -67,37 +67,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final uriString = state.uri.toString();
 
-      // Prevent GoRouter from crashing when Android passes file/content URIs
-      // as deep links (e.g. when the user shares a file into the app).
-      //
-      // DO NOT call restoreSession() here — it calls NativeTelegramChannel.initialize()
-      // which creates a new TDLib client. If TDLib is already running (warm start /
-      // app resumed from background) this causes the "td.binlog already in use" error.
-      // On a cold start, the normal isOnAuth block below handles session restore.
-      // Here we only need to redirect to the right screen.
-      if (uriString.startsWith('content://') ||
-          uriString.startsWith('file://')) {
-        final isLoggedIn = await SecureStorageService.instance.isLoggedIn();
-        return isLoggedIn ? AppRoutes.drive : AppRoutes.welcome;
-      }
+      final isSharedUri =
+          uriString.startsWith('content://') || uriString.startsWith('file://');
+      final recovery = await (boot ??=
+          ref.read(authProvider.notifier).recoverSession());
 
-      final isLoggedIn = await SecureStorageService.instance.isLoggedIn();
-      final isOnAuth = state.matchedLocation == AppRoutes.welcome ||
-          state.matchedLocation == AppRoutes.login ||
-          state.matchedLocation == AppRoutes.verifyCode ||
-          state.matchedLocation == AppRoutes.verifyPassword;
-
-      if (isLoggedIn && isOnAuth) {
-        if (!isRestoringSession) {
-          isRestoringSession = true;
-          try {
-            final authRepo = ref.read(authRepositoryProvider);
-            await authRepo.restoreSession();
-          } finally {
-            isRestoringSession = false;
-          }
+      if (isSharedUri || state.matchedLocation == AppRoutes.welcome) {
+        // Use the current state after boot; an in-app logout must not reuse
+        // the cached startup decision.
+        final auth = ref.read(authProvider);
+        if (auth.step == AuthStep.authenticated) return AppRoutes.drive;
+        if (recovery == AuthRecoveryStep.password &&
+            auth.step == AuthStep.needs2FA) return AppRoutes.verifyPassword;
+        if (recovery == AuthRecoveryStep.code && auth.step == AuthStep.codeSent) {
+          return AppRoutes.verifyCode;
         }
-        return AppRoutes.drive;
+        if (isSharedUri) return AppRoutes.welcome;
+      }
+      final isAuthRoute = {
+        AppRoutes.welcome,
+        AppRoutes.login,
+        AppRoutes.verifyCode,
+        AppRoutes.verifyPassword,
+      }.contains(state.matchedLocation);
+      if (!isAuthRoute &&
+          ref.read(authProvider).step != AuthStep.authenticated) {
+        return AppRoutes.welcome;
       }
       return null;
     },
@@ -113,7 +108,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.verifyCode,
         builder: (context, state) {
-          final phone = state.uri.queryParameters['phone'] ?? '';
+          final phone = state.uri.queryParameters['phone'] ??
+              ref.read(authProvider).phoneNumber;
           return CodeVerificationScreen(phoneNumber: phone);
         },
       ),

@@ -71,10 +71,20 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<bool> verifyCode(String code) async {
     if (code.trim().isEmpty) throw ArgumentError('Login code is required.');
-    final state = await _runAndWait(
-      {_ready, _password},
-      () => NativeTelegramChannel.checkCode(code.trim()),
-    );
+    final Map<String, dynamic> state;
+    try {
+      state = await _runAndWait(
+        {_ready, _password},
+        () => NativeTelegramChannel.checkCode(code.trim()),
+      );
+    } catch (error) {
+      if (error.toString().contains('PHONE_CODE_EXPIRED')) {
+        // Do not mistake the expired challenge for a fresh one if the user
+        // returns to the number screen and requests another code.
+        await _storage.delete(StorageKeys.phone);
+      }
+      rethrow;
+    }
     if (state['state'] != _ready) return false;
     await _storage.write(StorageKeys.isLoggedIn, 'true');
     return true;
@@ -98,19 +108,30 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<bool> restoreSession() async {
+  Future<AuthRecovery> recoverSession() async {
     try {
       final state = await _runAndWait(
         _loginStates,
         NativeTelegramChannel.initialize,
         timeout: 20,
       );
-      final isReady = state['state'] == _ready;
-      await _storage.write(StorageKeys.isLoggedIn, isReady ? 'true' : 'false');
-      return isReady;
+      final phone = await _storage.read(StorageKeys.phone) ?? '';
+      final step = switch (state['state']) {
+        _ready => AuthRecoveryStep.ready,
+        _code when phone.isNotEmpty => AuthRecoveryStep.code,
+        _password => AuthRecoveryStep.password,
+        _ => AuthRecoveryStep.signedOut,
+      };
+      await _storage.write(StorageKeys.isLoggedIn,
+          step == AuthRecoveryStep.ready ? 'true' : 'false');
+      return AuthRecovery(step,
+          phone: phone,
+          delivery: step == AuthRecoveryStep.code
+              ? AuthCodeDelivery.fromNative(state)
+              : null);
     } catch (_) {
-      await _storage.write(StorageKeys.isLoggedIn, 'false');
-      return false;
+      // A transport failure is not proof the local session was revoked.
+      return const AuthRecovery(AuthRecoveryStep.signedOut);
     }
   }
 

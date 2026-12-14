@@ -107,7 +107,7 @@ class TeleManager(private val context: Context) {
             try {
                 client?.send(TdApi.Close()) {}
             } catch (e: Exception) {
-                Log.w(TAG, "Error sending Close to old client: ${e.message}")
+                Log.w(TAG, "Could not close the previous TDLib client")
                 isClosing.set(false)
                 closeLatchRef = null
             }
@@ -385,7 +385,7 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
 
             return targetFile.absolutePath
         } catch (e: Exception) {
-            Log.e(TAG, "Error resolving content URI: $contentUriString", e)
+            Log.e(TAG, "Could not read the selected file")
             return contentUriString // Fallback to original
         }
     }
@@ -503,7 +503,6 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
      * Delete multiple messages from a chat.
      */
     fun deleteMessages(chatId: Long, messageIds: LongArray, revoke: Boolean, onResult: () -> Unit, onErr: (String) -> Unit) {
-        Log.d(TAG, "deleteMessages called: chatId=$chatId messageIds=${messageIds.toList()} revoke=$revoke")
         if (messageIds.isEmpty()) {
             Log.w(TAG, "deleteMessages: messageIds is empty, skipping")
             mainHandler.post { onErr("messageIds is empty") }
@@ -515,7 +514,7 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
             if (obj is TdApi.Ok) {
                 mainHandler.post { onResult() }
             } else if (obj is TdApi.Error) {
-                Log.e(TAG, "deleteMessages TDLib error: code=${obj.code} message=${obj.message}")
+                Log.e(TAG, "TDLib deleteMessages error code=${obj.code}")
                 mainHandler.post { onErr("${obj.code}: ${obj.message}") }
             } else {
                 mainHandler.post { onResult() }
@@ -672,7 +671,7 @@ fun getMe(onResult: (Map<String, Any?>) -> Unit, onErr: (String) -> Unit) {
     private fun handleResult(obj: TdApi.Object) {
         if (obj is TdApi.Error) {
             val msg = "${obj.message} (code: ${obj.code})"
-            Log.e(TAG, "TDLib error: $msg")
+            Log.e(TAG, "TDLib returned an error")
             mainHandler.post { onError?.invoke(msg) }
         }
     }

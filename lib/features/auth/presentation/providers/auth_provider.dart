@@ -70,6 +70,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   AuthNotifier(this._repository) : super(const AuthState());
 
+  Future<AuthRecoveryStep> recoverSession() async {
+    final recovery = await _repository.recoverSession();
+    state = AuthState(
+      step: switch (recovery.step) {
+        AuthRecoveryStep.ready => AuthStep.authenticated,
+        AuthRecoveryStep.code => AuthStep.codeSent,
+        AuthRecoveryStep.password => AuthStep.needs2FA,
+        AuthRecoveryStep.signedOut => AuthStep.idle,
+      },
+      phoneNumber: recovery.phone,
+      codeDelivery: recovery.delivery,
+    );
+    return recovery.step;
+  }
+
   Future<void> sendCode({
     required String phone,
   }) async {
