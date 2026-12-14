@@ -2,7 +2,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'TeleDrive';
-  static const String appVersion = '1.4.0';
+  static const String appVersion = '1.4.1';
   static const String appTagline = 'Your Telegram, your cloud.';
   static const String telegramHelpUrl = 'https://my.telegram.org/auth';
   static const String telegramAppUrl = 'https://my.telegram.org';

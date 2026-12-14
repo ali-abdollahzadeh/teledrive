@@ -554,12 +554,22 @@ class _DriveHomeScreenState extends ConsumerState<DriveHomeScreen> {
                         ref.read(driveProvider.notifier).switchFolder(id),
                   ),
                 ),
-                if (uploadState.hasActiveTasks)
+                if (uploadState.hasVisibleTasks)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(
                           AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-                      child: UploadProgressCard(tasks: uploadState.tasks),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 180),
+                        child: SingleChildScrollView(
+                          child: UploadProgressCard(
+                            tasks: uploadState.tasks,
+                            onDismissFailure: ref
+                                .read(uploadProvider.notifier)
+                                .dismissFailure,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 _buildFilterBar(driveState),

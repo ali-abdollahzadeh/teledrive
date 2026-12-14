@@ -19,6 +19,7 @@ import '../widgets/compression_progress_dialog.dart';
 import '../widgets/file_grid_item.dart';
 import '../widgets/file_list_item.dart';
 import '../widgets/upload_options_sheet.dart';
+import '../widgets/upload_progress_card.dart';
 
 class FolderScreen extends ConsumerStatefulWidget {
   final String folderId;
@@ -43,6 +44,11 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
   Widget build(BuildContext context) {
     final driveState = ref.watch(driveProvider);
     final files = driveState.filteredFiles;
+    final folderTasks = ref
+        .watch(uploadProvider)
+        .tasks
+        .where((task) => task.folderId == widget.folderId && !task.isComplete)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -57,58 +63,75 @@ class _FolderScreenState extends ConsumerState<FolderScreen> {
           ),
         ],
       ),
-      body: driveState.isLoadingFiles
-          ? LoadingView(message: AppText.of(context).loadingFiles)
-          : files.isEmpty
-              ? EmptyState(
-                  icon: Icons.folder_open_rounded,
-                  title: AppText.of(context).folderIsEmpty,
-                  subtitle:
-                      '${AppText.of(context).uploadFilesToFolder}${widget.folderName}',
-                  actionLabel: AppText.of(context).upload,
-                  onAction: _showUploadOptions,
-                )
-              : driveState.viewMode == ViewMode.grid
-                  ? Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: GridView.builder(
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.85,
-                        ),
-                        itemCount: files.length,
-                        itemBuilder: (_, i) => FileGridItem(
-                          file: files[i],
-                          isSelectionMode: false,
-                          isSelected: false,
-                          onTap: () {},
-                          onLongPress: () {},
-                          onDelete: () => ref
-                              .read(driveProvider.notifier)
-                              .deleteFile(files[i]),
-                          onDownload: () => _downloadFile(files[i]),
-                          onShare: () => _shareFile(files[i]),
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: files.length,
-                      itemBuilder: (_, i) => FileListItem(
-                        file: files[i],
-                        isSelectionMode: false,
-                        isSelected: false,
-                        onTap: () {},
-                        onLongPress: () {},
-                        onDelete: () => ref
-                            .read(driveProvider.notifier)
-                            .deleteFile(files[i]),
-                        onDownload: () => _downloadFile(files[i]),
-                        onShare: () => _shareFile(files[i]),
-                      ),
-                    ),
+      body: Column(
+        children: [
+          if (folderTasks.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 180),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: UploadProgressCard(
+                  tasks: folderTasks,
+                  onDismissFailure:
+                      ref.read(uploadProvider.notifier).dismissFailure,
+                ),
+              ),
+            ),
+          Expanded(
+              child: driveState.isLoadingFiles
+                  ? LoadingView(message: AppText.of(context).loadingFiles)
+                  : files.isEmpty
+                      ? EmptyState(
+                          icon: Icons.folder_open_rounded,
+                          title: AppText.of(context).folderIsEmpty,
+                          subtitle:
+                              '${AppText.of(context).uploadFilesToFolder}${widget.folderName}',
+                          actionLabel: AppText.of(context).upload,
+                          onAction: _showUploadOptions,
+                        )
+                      : driveState.viewMode == ViewMode.grid
+                          ? Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: GridView.builder(
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 12,
+                                  mainAxisSpacing: 12,
+                                  childAspectRatio: 0.85,
+                                ),
+                                itemCount: files.length,
+                                itemBuilder: (_, i) => FileGridItem(
+                                  file: files[i],
+                                  isSelectionMode: false,
+                                  isSelected: false,
+                                  onTap: () {},
+                                  onLongPress: () {},
+                                  onDelete: () => ref
+                                      .read(driveProvider.notifier)
+                                      .deleteFile(files[i]),
+                                  onDownload: () => _downloadFile(files[i]),
+                                  onShare: () => _shareFile(files[i]),
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              itemCount: files.length,
+                              itemBuilder: (_, i) => FileListItem(
+                                file: files[i],
+                                isSelectionMode: false,
+                                isSelected: false,
+                                onTap: () {},
+                                onLongPress: () {},
+                                onDelete: () => ref
+                                    .read(driveProvider.notifier)
+                                    .deleteFile(files[i]),
+                                onDownload: () => _downloadFile(files[i]),
+                                onShare: () => _shareFile(files[i]),
+                              ),
+                            )),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showUploadOptions,
         backgroundColor: AppColors.primary,

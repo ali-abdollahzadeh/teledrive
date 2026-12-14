@@ -20,6 +20,7 @@ enum AuthStep {
   idle,
   sendingCode,
   codeSent,
+  resendingCode,
   verifyingCode,
   needs2FA,
   verifyingPassword,
@@ -31,15 +32,18 @@ class AuthState {
   final AuthStep step;
   final String? error;
   final String phoneNumber;
+  final AuthCodeDelivery? codeDelivery;
 
   const AuthState({
     this.step = AuthStep.idle,
     this.error,
     this.phoneNumber = '',
+    this.codeDelivery,
   });
 
   bool get isLoading =>
       step == AuthStep.sendingCode ||
+      step == AuthStep.resendingCode ||
       step == AuthStep.verifyingCode ||
       step == AuthStep.verifyingPassword ||
       step == AuthStep.loggingOut;
@@ -48,11 +52,13 @@ class AuthState {
     AuthStep? step,
     String? error,
     String? phoneNumber,
+    AuthCodeDelivery? codeDelivery,
   }) {
     return AuthState(
       step: step ?? this.step,
       error: error,
       phoneNumber: phoneNumber ?? this.phoneNumber,
+      codeDelivery: codeDelivery ?? this.codeDelivery,
     );
   }
 }
@@ -67,6 +73,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> sendCode({
     required String phone,
   }) async {
+    if (state.isLoading) return;
     final cleanPhone = phone.trim();
 
     state = state.copyWith(
@@ -76,10 +83,27 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
 
     try {
-      await _repository.sendCode(phone: cleanPhone);
-      state = state.copyWith(step: AuthStep.codeSent);
+      final delivery = await _repository.sendCode(phone: cleanPhone);
+      state = state.copyWith(step: AuthStep.codeSent, codeDelivery: delivery);
     } catch (e) {
       state = state.copyWith(step: AuthStep.idle, error: _cleanError(e));
+    }
+  }
+
+  Future<bool> resendCode() async {
+    final resendAt = state.codeDelivery?.resendAt;
+    if (state.step != AuthStep.codeSent ||
+        resendAt == null ||
+        DateTime.now().isBefore(resendAt)) return false;
+    state = state.copyWith(step: AuthStep.resendingCode);
+    try {
+      final delivery = await _repository.resendCode();
+      state = state.copyWith(step: AuthStep.codeSent, codeDelivery: delivery);
+      return true;
+    } catch (error) {
+      state =
+          state.copyWith(step: AuthStep.codeSent, error: _cleanError(error));
+      return false;
     }
   }
 

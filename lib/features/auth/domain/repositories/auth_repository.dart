@@ -6,9 +6,11 @@ abstract class AuthRepository {
   ///
   /// Telegram api_id and api_hash are stored on the Android native side.
   /// Flutter only sends the user's phone number.
-  Future<void> sendCode({
+  Future<AuthCodeDelivery> sendCode({
     required String phone,
   });
+
+  Future<AuthCodeDelivery> resendCode();
 
   /// Verify the code.
   /// Returns true if authenticated, false if 2FA is required.
@@ -24,4 +26,22 @@ abstract class AuthRepository {
   /// Restore an existing TDLib session.
   /// Returns true if TDLib reaches authorizationStateReady.
   Future<bool> restoreSession();
+}
+
+/// The allowed delivery route and resend timing for the current challenge.
+class AuthCodeDelivery {
+  final String type;
+  final DateTime? resendAt;
+
+  const AuthCodeDelivery({required this.type, this.resendAt});
+
+  factory AuthCodeDelivery.fromNative(Map<String, dynamic> value) {
+    final timeout = (value['retryAfterSeconds'] as num?)?.toInt() ?? 0;
+    return AuthCodeDelivery(
+      type: value['deliveryType'] as String? ?? '',
+      resendAt: value['canResend'] == true
+          ? DateTime.now().add(Duration(seconds: timeout < 0 ? 0 : timeout))
+          : null,
+    );
+  }
 }
