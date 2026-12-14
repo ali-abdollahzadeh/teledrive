@@ -25,6 +25,8 @@ void main() {
     final repository = AuthRepositoryImpl(SecureStorageService.instance);
 
     final commands = <String>[];
+    final requestedPhones = <String>[];
+    var expireCode = false;
     Map<String, Object?> current = {
       'state': 'authorizationStateWaitPhoneNumber',
       'revision': 1,
@@ -48,13 +50,20 @@ void main() {
         case 'getAuthState':
           return current;
         case 'sendPhoneNumber':
-          challenge(2, 'AuthenticationCodeTypeTelegramMessage',
+          requestedPhones.add((call.arguments as Map)['phone'] as String);
+          challenge((current['revision'] as int) + 1,
+              'AuthenticationCodeTypeTelegramMessage',
               canResend: true);
           return null;
         case 'resendCode':
-          challenge(3, 'AuthenticationCodeTypeSms', canResend: false);
+          challenge((current['revision'] as int) + 1,
+              'AuthenticationCodeTypeSms', canResend: false);
           return null;
         case 'checkCode':
+          if (expireCode) {
+            throw PlatformException(
+                code: 'TDLIB_ERROR', message: 'PHONE_CODE_EXPIRED');
+          }
           current = {'state': 'authorizationStateWaitPassword', 'revision': 4};
           return null;
         case 'checkPassword':
@@ -80,6 +89,15 @@ void main() {
     expect(resent.resendAt, isNull);
     await expectLater(repository.resendCode(), throwsStateError);
     expect(commands.where((method) => method == 'resendCode').length, 1);
+    const otherPhone = '+15555550101';
+    await repository.sendCode(phone: otherPhone);
+    expect(requestedPhones, [phone, otherPhone]);
+    expireCode = true;
+    await expectLater(
+        repository.verifyCode('12345'), throwsA(isA<PlatformException>()));
+    await repository.sendCode(phone: otherPhone);
+    expect(requestedPhones, [phone, otherPhone, otherPhone]);
+    expireCode = false;
     expect(await repository.verifyCode('12345'), isFalse);
     expect((await repository.recoverSession()).step, AuthRecoveryStep.password);
     expect(await repository.verifyPassword('test-only'), isTrue);
