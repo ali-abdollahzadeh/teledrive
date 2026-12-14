@@ -94,7 +94,9 @@ void main() {
     expect(requestedPhones, [phone, otherPhone]);
     expireCode = true;
     await expectLater(
-        repository.verifyCode('12345'), throwsA(isA<PlatformException>()));
+        repository.verifyCode('12345'),
+        throwsA(isA<Exception>().having(
+            (error) => error.toString(), 'message', contains('PHONE_CODE_EXPIRED'))));
     await repository.sendCode(phone: otherPhone);
     expect(requestedPhones, [phone, otherPhone, otherPhone]);
     expireCode = false;
