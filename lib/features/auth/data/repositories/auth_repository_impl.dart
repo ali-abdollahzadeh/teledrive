@@ -42,6 +42,12 @@ class AuthRepositoryImpl implements AuthRepository {
     if (initial['state'] == _ready) {
       throw StateError('Telegram already has an active session.');
     }
+    if (initial['state'] == _password &&
+        (previousPhone == number ||
+            previousPhone == null ||
+            previousPhone.isEmpty)) {
+      throw const AuthPasswordRequired();
+    }
     if (initial['state'] == _code && previousPhone == number) {
       return AuthCodeDelivery.fromNative(initial);
     }

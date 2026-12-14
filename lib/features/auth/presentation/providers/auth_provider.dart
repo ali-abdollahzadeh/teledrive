@@ -100,6 +100,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       final delivery = await _repository.sendCode(phone: cleanPhone);
       state = state.copyWith(step: AuthStep.codeSent, codeDelivery: delivery);
+    } on AuthPasswordRequired {
+      state = state.copyWith(step: AuthStep.needs2FA);
     } catch (e) {
       state = state.copyWith(step: AuthStep.idle, error: _cleanError(e));
     }

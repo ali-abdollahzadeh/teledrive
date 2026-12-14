@@ -28,6 +28,11 @@ abstract class AuthRepository {
   Future<AuthRecovery> recoverSession();
 }
 
+/// The current account already passed code verification; do not restart it.
+class AuthPasswordRequired implements Exception {
+  const AuthPasswordRequired();
+}
+
 enum AuthRecoveryStep { signedOut, code, password, ready }
 
 class AuthRecovery {

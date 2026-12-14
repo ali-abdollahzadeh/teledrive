@@ -92,6 +92,8 @@ class _LoginCredentialsScreenState
     if (state.step == AuthStep.codeSent) {
       context.push(
           '${AppRoutes.verifyCode}?phone=${Uri.encodeComponent(fullPhone)}');
+    } else if (state.step == AuthStep.needs2FA) {
+      context.push(AppRoutes.verifyPassword);
     }
   }
 

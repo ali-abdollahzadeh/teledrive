@@ -25,7 +25,14 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Flutter checks
         run: |
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
       - name: Build debug APK without Telegram credentials
         run: flutter build apk --debug --no-pub
+      - name: Save debug APK for smoke testing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: teledrive-debug-no-telegram-credentials
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3

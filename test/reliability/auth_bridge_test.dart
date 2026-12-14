@@ -102,6 +102,9 @@ void main() {
     expireCode = false;
     expect(await repository.verifyCode('12345'), isFalse);
     expect((await repository.recoverSession()).step, AuthRecoveryStep.password);
+    await expectLater(repository.sendCode(phone: otherPhone),
+        throwsA(isA<AuthPasswordRequired>()));
+    expect(requestedPhones, [phone, otherPhone, otherPhone]);
     expect(await repository.verifyPassword('test-only'), isTrue);
     expect(await repository.hasSession(), isTrue);
     expect((await repository.recoverSession()).step, AuthRecoveryStep.ready);
