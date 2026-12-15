@@ -46,14 +46,7 @@ jobs:
           test -x "$aapt"
           "$aapt" dump xmltree android-smoke/app-debug.apk AndroidManifest.xml > android-smoke/manifest.txt
           "$aapt" dump permissions android-smoke/app-debug.apk | tee android-smoke/permissions.txt
-          grep -Eq 'android:allowBackup.*0x0
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: teledrive-android-smoke-no-telegram-credentials
-          path: android-smoke/
-          if-no-files-found: error
-          retention-days: 3
- android-smoke/manifest.txt
+          grep -Eq 'android:allowBackup.*0x0$' android-smoke/manifest.txt
           grep -Eq 'android:fullBackupContent.*=@0x[0-9a-f]+' android-smoke/manifest.txt
           grep -Eq 'android:dataExtractionRules.*=@0x[0-9a-f]+' android-smoke/manifest.txt
           if grep -Eq 'android.permission.(MANAGE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO)' android-smoke/permissions.txt; then
