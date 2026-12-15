@@ -92,6 +92,8 @@ class _LoginCredentialsScreenState
     if (state.step == AuthStep.codeSent) {
       context.push(
           '${AppRoutes.verifyCode}?phone=${Uri.encodeComponent(fullPhone)}');
+    } else if (state.step == AuthStep.needs2FA) {
+      context.push(AppRoutes.verifyPassword);
     }
   }
 
@@ -197,7 +199,7 @@ class _LoginCredentialsScreenState
                       top: 8,
                       left: 4,
                       child: IconButton(
-                        onPressed: () => context.pop(),
+                        onPressed: () => context.go(AppRoutes.welcome),
                         icon: Icon(
                           Icons.arrow_back_rounded,
                           color: isDark

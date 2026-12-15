@@ -10,6 +10,7 @@ import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/drive_folder.dart';
 import '../providers/drive_provider.dart';
+import '../widgets/upload_progress_card.dart';
 
 /// Full-page screen shown when the user shares files into TeleDrive from the
 /// system file manager (or any other Android share-sheet trigger).
@@ -18,7 +19,7 @@ import '../providers/drive_provider.dart';
 ///   1. Display the list of TeleDrive folders (loaded from [driveProvider]).
 ///   2. User taps a folder → uploads begin via [uploadProvider].
 ///   3. Inline progress is shown for every active upload task.
-///   4. When all tasks finish the screen automatically navigates to [AppRoutes.drive].
+///   4. Navigate to [AppRoutes.drive] only after Telegram confirms every file.
 class ShareToDriveScreen extends ConsumerStatefulWidget {
   /// The files that were received from the share intent.
   final List<SharedMediaFile> sharedFiles;
@@ -31,6 +32,7 @@ class ShareToDriveScreen extends ConsumerStatefulWidget {
 
 class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
     with SingleTickerProviderStateMixin {
+  final Object _uploadBatch = Object();
   DriveFolder? _selectedFolder;
   bool _uploading = false;
   bool _navigatedAway = false;
@@ -72,6 +74,7 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
   }
 
   Future<void> _startUpload(DriveFolder folder) async {
+    if (_uploading) return;
     setState(() {
       _selectedFolder = folder;
       _uploading = true;
@@ -83,6 +86,7 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
             localPath: file.path,
             fileName: fileName,
             folderId: folder.id,
+            batch: _uploadBatch,
           );
     }
 
@@ -90,18 +94,19 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
     ReceiveSharingIntent.instance.reset();
   }
 
-  /// Checks whether all tasks for the current upload batch are done.
-  bool _allTasksDone(UploadState uploadState) {
-    if (!_uploading || _selectedFolder == null) return false;
-    final tasks = uploadState.tasks
-        .where((t) => t.folderId == _selectedFolder!.id)
-        .toList();
-    if (tasks.isEmpty) return false;
-    return tasks.every((t) => t.isComplete || t.hasError);
+  List<UploadTask> _batchTasks(UploadState uploads) => uploads.tasks
+      .where((task) => identical(task.batch, _uploadBatch))
+      .toList();
+
+  bool _batchConfirmed(UploadState uploads) {
+    final tasks = _batchTasks(uploads);
+    return tasks.isNotEmpty &&
+        tasks.length == widget.sharedFiles.length &&
+        tasks.every((task) => task.isComplete);
   }
 
   void _goHome() {
-    if (_navigatedAway) return;
+    if (!mounted || _navigatedAway) return;
     _navigatedAway = true;
     context.go(AppRoutes.drive);
   }
@@ -116,7 +121,7 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
     final colorScheme = Theme.of(context).colorScheme;
 
     // Auto-navigate when upload completes
-    if (_uploading && _allTasksDone(uploadState) && !_navigatedAway) {
+    if (_uploading && _batchConfirmed(uploadState) && !_navigatedAway) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _goHome());
     }
 
@@ -275,11 +280,7 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
   // ── Progress View ──────────────────────────────────────────────────────────
 
   Widget _buildProgressView(UploadState uploadState, bool isDark) {
-    final folderTasks = _selectedFolder == null
-        ? uploadState.tasks
-        : uploadState.tasks
-            .where((t) => t.folderId == _selectedFolder!.id)
-            .toList();
+    final folderTasks = _batchTasks(uploadState);
 
     final completed = folderTasks.where((t) => t.isComplete).length;
     final errored = folderTasks.where((t) => t.hasError).length;
@@ -307,7 +308,10 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
               children: [
                 Text(
                   allDone
-                      ? AppText.of(context).tr('All done!', 'Tudo pronto!')
+                      ? errored == 0
+                          ? AppText.of(context).tr('All done!', 'Tudo pronto!')
+                          : AppText.of(context).tr('Check upload notices',
+                              'Confira os avisos de envio')
                       : AppText.of(context).tr('Uploading…', 'Enviando…'),
                   style: TextStyle(
                     fontSize: 15,
@@ -330,7 +334,7 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
             ClipRRect(
               borderRadius: AppRadius.fullBR,
               child: LinearProgressIndicator(
-                value: total == 0 ? 0 : completed / total,
+                value: allDone ? (completed / total) : null,
                 minHeight: 6,
                 backgroundColor:
                     isDark ? AppColors.dividerDark : AppColors.lightDivider,
@@ -356,8 +360,9 @@ class _ShareToDriveScreenState extends ConsumerState<ShareToDriveScreen>
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
               child: Text(
-                AppText.of(context).tr('$errored file(s) failed to upload.',
-                    'Não foi possível enviar $errored arquivo(s).'),
+                AppText.of(context).tr(
+                    'Telegram did not confirm every file. Check the notices above.',
+                    'O Telegram não confirmou todos os arquivos. Confira os avisos acima.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.error, fontSize: 13),
               ),
@@ -667,7 +672,7 @@ class _UploadTaskRow extends StatelessWidget {
                   ClipRRect(
                     borderRadius: AppRadius.fullBR,
                     child: LinearProgressIndicator(
-                      value: task.progress,
+                      value: task.progress > 0 ? task.progress : null,
                       minHeight: 4,
                       backgroundColor: isDark
                           ? AppColors.dividerDark
@@ -679,11 +684,7 @@ class _UploadTaskRow extends StatelessWidget {
                 ] else if (task.hasError) ...[
                   const SizedBox(height: 3),
                   Text(
-                    task.error ??
-                        AppText.of(context)
-                            .tr('Upload failed', 'Falha no envio'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    uploadTaskIssue(context, task),
                     style:
                         const TextStyle(fontSize: 11, color: AppColors.error),
                   ),
@@ -691,8 +692,8 @@ class _UploadTaskRow extends StatelessWidget {
               ],
             ),
           ),
-          // Percentage label
-          if (!task.isComplete && !task.hasError)
+          // A percentage is shown only when actual progress is available.
+          if (!task.isComplete && !task.hasError && task.progress > 0)
             Padding(
               padding: const EdgeInsets.only(left: AppSpacing.xs),
               child: Text(

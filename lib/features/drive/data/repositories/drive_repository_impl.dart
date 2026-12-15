@@ -384,6 +384,11 @@ class DriveRepositoryImpl implements DriveRepository {
       filePath: localPath,
     );
 
+    final messageId = result['messageId']?.toString();
+    if (messageId == null || (int.tryParse(messageId) ?? 0) <= 0) {
+      throw StateError('UPLOAD_STATUS_UNKNOWN');
+    }
+
     final resolvedType = _resolveType({
       'fileName': fileName,
       'localPath': localPath,
@@ -392,7 +397,7 @@ class DriveRepositoryImpl implements DriveRepository {
 
     return DriveFile(
       id: result['fileId']?.toString() ?? '0',
-      telegramMessageId: result['messageId']?.toString() ?? '0',
+      telegramMessageId: messageId,
       folderId: folderId,
       name: fileName,
       type: resolvedType,
