@@ -1,4 +1,4 @@
-name: Android debug validation
+name: Android debug smoke validation
 
 on:
   pull_request:
@@ -18,21 +18,32 @@ jobs:
           persist-credentials: false
       - name: Set up Flutter
         run: |
-          git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          git clone --quiet --depth 1 --branch 3.47.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
-      - name: Fetch dependencies
-        run: flutter pub get --enforce-lockfile
+      # Flutter 3.47.x still supports this project's AGP 8 toolchain.
+      # Its SDK packages require different pins than the 3.50.x source lock.
+      - name: Resolve Android smoke dependencies
+        run: |
+          flutter --version
+          flutter pub get
+          git diff -- pubspec.lock
+          mkdir -p android-smoke
+          cp pubspec.lock android-smoke/pubspec.lock
+          flutter --version --machine > android-smoke/flutter-version.json
       - name: Flutter checks
         run: |
           flutter analyze --no-fatal-infos
-          flutter test
+          flutter test --no-pub
       - name: Build debug APK without Telegram credentials
-        run: flutter build apk --debug --no-pub
+        run: |
+          flutter build apk --debug --no-pub
+          cmp pubspec.lock android-smoke/pubspec.lock
+          cp build/app/outputs/flutter-apk/app-debug.apk android-smoke/app-debug.apk
       - name: Save debug APK for smoke testing
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: teledrive-debug-no-telegram-credentials
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: teledrive-android-smoke-no-telegram-credentials
+          path: android-smoke/
           if-no-files-found: error
           retention-days: 3
