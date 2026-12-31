@@ -1,0 +1,62 @@
+name: Android debug smoke validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Flutter
+        run: |
+          git clone --quiet --depth 1 --branch 3.47.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      # Flutter 3.47.x still supports this project's AGP 8 toolchain.
+      # Its SDK packages require different pins than the 3.50.x source lock.
+      - name: Resolve Android smoke dependencies
+        run: |
+          flutter --version
+          flutter pub get
+          git diff -- pubspec.lock
+          mkdir -p android-smoke
+          cp pubspec.lock android-smoke/pubspec.lock
+          flutter --version --machine > android-smoke/flutter-version.json
+      - name: Flutter checks
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test --no-pub
+      - name: Build debug APK without Telegram credentials
+        run: |
+          flutter build apk --debug --no-pub
+          cmp pubspec.lock android-smoke/pubspec.lock
+          cp build/app/outputs/flutter-apk/app-debug.apk android-smoke/app-debug.apk
+      - name: Verify the packaged manifest
+        run: |
+          aapt="$(find "${ANDROID_HOME:?}/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$aapt"
+          "$aapt" dump xmltree android-smoke/app-debug.apk AndroidManifest.xml > android-smoke/manifest.txt
+          "$aapt" dump permissions android-smoke/app-debug.apk | tee android-smoke/permissions.txt
+          grep -Eq 'android:allowBackup.*0x0$' android-smoke/manifest.txt
+          grep -Eq 'android:fullBackupContent.*=@0x[0-9a-f]+' android-smoke/manifest.txt
+          grep -Eq 'android:dataExtractionRules.*=@0x[0-9a-f]+' android-smoke/manifest.txt
+          if grep -Eq 'android.permission.(MANAGE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO)' android-smoke/permissions.txt; then
+            echo "Unexpected broad storage permission in debug APK"
+            exit 1
+          fi
+      - name: Save debug APK for smoke testing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: teledrive-android-smoke-no-telegram-credentials
+          path: android-smoke/
+          if-no-files-found: error
+          retention-days: 3

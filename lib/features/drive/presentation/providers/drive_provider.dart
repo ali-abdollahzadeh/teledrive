@@ -304,7 +304,8 @@ class DriveNotifier extends StateNotifier<DriveState> {
       // If it's a custom/imported folder, also remove from imported list in SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final imported = prefs.getStringList('imported_folders') ?? [];
-      final updatedImported = imported.where((e) => !e.startsWith('${folder.id}:')).toList();
+      final updatedImported =
+          imported.where((e) => !e.startsWith('${folder.id}:')).toList();
       if (imported.length != updatedImported.length) {
         await prefs.setStringList('imported_folders', updatedImported);
       }
@@ -316,10 +317,12 @@ class DriveNotifier extends StateNotifier<DriveState> {
       // If native deletion fails but it was an imported folder, we still want to remove it locally from state and preferences!
       final prefs = await SharedPreferences.getInstance();
       final imported = prefs.getStringList('imported_folders') ?? [];
-      final updatedImported = imported.where((e) => !e.startsWith('${folder.id}:')).toList();
+      final updatedImported =
+          imported.where((e) => !e.startsWith('${folder.id}:')).toList();
       if (imported.length != updatedImported.length) {
         await prefs.setStringList('imported_folders', updatedImported);
-        final updatedState = state.folders.where((f) => f.id != folder.id).toList();
+        final updatedState =
+            state.folders.where((f) => f.id != folder.id).toList();
         state = state.copyWith(folders: updatedState);
       } else {
         state = state.copyWith(error: e.toString());
@@ -338,6 +341,7 @@ class UploadTask {
   final bool isComplete;
   final bool hasError;
   final String? error;
+  final Object? batch;
 
   const UploadTask({
     required this.id,
@@ -347,6 +351,7 @@ class UploadTask {
     this.isComplete = false,
     this.hasError = false,
     this.error,
+    this.batch,
   });
 
   UploadTask copyWith({
@@ -363,6 +368,7 @@ class UploadTask {
       isComplete: isComplete ?? this.isComplete,
       hasError: hasError ?? this.hasError,
       error: error ?? this.error,
+      batch: batch,
     );
   }
 }
@@ -372,6 +378,7 @@ class UploadState {
   const UploadState({this.tasks = const []});
 
   bool get hasActiveTasks => tasks.any((t) => !t.isComplete && !t.hasError);
+  bool get hasVisibleTasks => tasks.any((t) => !t.isComplete);
 }
 
 class UploadNotifier extends StateNotifier<UploadState> {
@@ -380,7 +387,10 @@ class UploadNotifier extends StateNotifier<UploadState> {
 
   UploadNotifier(this._repository, this._ref) : super(const UploadState());
 
-  Future<void> _uploadFileInternal(String taskId, String localPath, String fileName, String folderId) async {
+  int _nextTaskId = 0;
+
+  Future<void> _uploadFileInternal(
+      String taskId, String localPath, String fileName, String folderId) async {
     if (!localPath.startsWith('content://')) {
       final file = File(localPath);
       if (await file.exists()) {
@@ -396,7 +406,8 @@ class UploadNotifier extends StateNotifier<UploadState> {
       fileName: fileName,
       folderId: folderId,
       onProgress: (progress) {
-        _updateTask(taskId, progress: progress);
+        if (!mounted || !progress.isFinite || progress <= 0) return;
+        _updateTask(taskId, progress: progress.clamp(0.0, 0.99).toDouble());
       },
     );
   }
@@ -405,26 +416,43 @@ class UploadNotifier extends StateNotifier<UploadState> {
     required String localPath,
     required String fileName,
     required String folderId,
+    Object? batch,
   }) async {
-    final taskId = 'task_${DateTime.now().millisecondsSinceEpoch}_${fileName.hashCode}';
-    final task = UploadTask(id: taskId, fileName: fileName, folderId: folderId);
+    final taskId = 'task_${_nextTaskId++}';
+    final task = UploadTask(
+      id: taskId,
+      fileName: fileName,
+      folderId: folderId,
+      batch: batch,
+    );
     state = UploadState(tasks: [...state.tasks, task]);
 
     try {
       await _uploadFileInternal(taskId, localPath, fileName, folderId);
-      _updateTask(taskId, progress: 1.0, isComplete: true);
-
-      // Reload file list for the folder the file was uploaded to
-      await _ref.read(driveProvider.notifier).loadFiles(folderId: folderId);
-    } catch (e) {
-      _updateTask(taskId, hasError: true, error: e.toString());
+    } catch (error) {
+      if (mounted) _updateTask(taskId, hasError: true, error: error.toString());
+      return;
     }
+    if (!mounted) return;
+    _updateTask(taskId, progress: 1, isComplete: true);
+
+    // A confirmed Telegram send is successful even if the UI refresh fails.
+    if (_ref.read(driveProvider).currentFolderId == folderId) {
+      await _ref.read(driveProvider.notifier).loadFiles(folderId: folderId);
+    }
+  }
+
+  void dismissFailure(String taskId) {
+    state = UploadState(
+        tasks: state.tasks
+            .where((task) => task.id != taskId || !task.hasError)
+            .toList());
   }
 
   void _updateTask(String taskId,
       {double? progress, bool? isComplete, bool? hasError, String? error}) {
     final updated = state.tasks.map((t) {
-      if (t.id == taskId) {
+      if (t.id == taskId && !t.isComplete && !t.hasError) {
         return t.copyWith(
             progress: progress,
             isComplete: isComplete,

@@ -145,7 +145,7 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
                     top: 8,
                     left: 4,
                     child: IconButton(
-                      onPressed: () => context.pop(),
+                      onPressed: isLoading ? null : () => context.go(AppRoutes.login),
                       icon: Icon(
                         Icons.arrow_back_rounded,
                         color:

@@ -96,11 +96,11 @@ class AppText {
   static const verifyCode = 'Verify Code';
   static const enterVerificationCode = 'Enter verification code';
   static const codeSentTo =
-      'Check Telegram for the code sent to '; // append phone number
+      'Enter the verification code for'; // append phone number
   static const verificationCode = 'Verification Code';
   static const verificationCodeHint = '12345';
   static const pleaseEnterFullCode = 'Please enter the full verification code';
-  static const didntReceiveCode = "Didn’t get the code in Telegram?";
+  static const didntReceiveCode = "Didn’t get the code?";
   static const resendIn = 'Resend in '; // append countdown string, e.g. "60s"
   static const resend = 'Resend';
   static const verify = 'Verify';
@@ -157,7 +157,7 @@ class AppText {
 
   // Empty state
   static const noFilesYet = 'No files yet';
-  static const uploadFirstFile = 'Upload your first file to get started';
+  static const uploadFirstFile = 'Send a file to Saved Messages or a folder.';
 
   // Loading
   static const loadingFiles = 'Loading files...';
@@ -511,14 +511,18 @@ class AppStrings {
   String get enterVerificationCode =>
       tr(AppText.enterVerificationCode, "Digite o código de verificação");
   String get codeSentTo =>
-      tr(AppText.codeSentTo, "Confira no Telegram o código enviado para ");
+      tr(AppText.codeSentTo, "Digite o código de verificação para");
   String get verificationCode =>
       tr(AppText.verificationCode, "Código de verificação");
   String get verificationCodeHint => tr(AppText.verificationCodeHint, "12345");
   String get pleaseEnterFullCode => tr(
       AppText.pleaseEnterFullCode, "Digite o código de verificação completo.");
   String get didntReceiveCode =>
-      tr(AppText.didntReceiveCode, "Não recebeu o código no Telegram?");
+      tr(AppText.didntReceiveCode, "Não recebeu o código?");
+  String get verificationDeliveryHint => tr(
+      "Follow Telegram’s instructions to find your code.",
+      "Siga as instruções do Telegram para encontrar o código.");
+
   String get resendIn => tr(AppText.resendIn, "Reenviar em ");
   String get resend => tr(AppText.resend, "Reenviar");
   String get verify => tr(AppText.verify, "Verificar");
@@ -569,7 +573,7 @@ class AppStrings {
   String get create => tr(AppText.create, "Criar");
   String get noFilesYet => tr(AppText.noFilesYet, "Nenhum arquivo ainda");
   String get uploadFirstFile =>
-      tr(AppText.uploadFirstFile, "Envie seu primeiro arquivo para começar");
+      tr(AppText.uploadFirstFile, "Envie um arquivo para Mensagens Salvas ou para uma pasta.");
   String get loadingFiles => tr(AppText.loadingFiles, "Carregando arquivos…");
   String get selected => tr(AppText.selected, "selecionado(s)");
   String get undo => tr(AppText.undo, "DESFAZER");
@@ -800,6 +804,14 @@ class AppStrings {
   String get ok => tr(AppText.ok, "OK");
 
   String authError(String error) {
+    if (error.contains('RESEND_UNAVAILABLE')) {
+      return tr('Telegram isn’t offering another code right now.',
+          'O Telegram não permite reenviar o código no momento.');
+    }
+    if (error.contains('RESEND_TOO_EARLY')) {
+      return tr('Wait for the timer before requesting another code.',
+          'Aguarde a contagem terminar antes de pedir outro código.');
+    }
     if (error.contains('FLOOD_WAIT')) {
       return tr('Too many attempts. Wait and try again.',
           'Muitas tentativas. Aguarde e tente novamente.');

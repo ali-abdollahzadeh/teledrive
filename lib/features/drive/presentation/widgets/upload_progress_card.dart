@@ -4,14 +4,43 @@ import '../../../../core/constants/app_text.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/drive_provider.dart';
 
+bool uploadStatusIsUnknown(UploadTask task) =>
+    task.error?.contains('UPLOAD_STATUS_UNKNOWN') ?? false;
+
+String uploadTaskIssue(BuildContext context, UploadTask task) {
+  final strings = AppText.of(context);
+  if (uploadStatusIsUnknown(task)) {
+    return strings.tr(
+      'Telegram did not confirm the upload. Check the destination before sending again.',
+      'O Telegram não confirmou o envio. Confira o destino antes de enviar novamente.',
+    );
+  }
+  if (task.error?.contains(AppText.fileExceedsTelegramLimit) ?? false) {
+    return strings.fileExceedsTelegramLimit;
+  }
+  if (task.error?.contains('UPLOAD_FILE_UNREADABLE') ?? false) {
+    return strings.tr('Cannot read this file. Select it again.',
+        'Não foi possível ler o arquivo. Selecione-o novamente.');
+  }
+  return strings.tr('Upload failed', 'Falha no envio');
+}
+
 class UploadProgressCard extends StatelessWidget {
   final List<UploadTask> tasks;
-  const UploadProgressCard({super.key, required this.tasks});
+  final ValueChanged<String> onDismissFailure;
+
+  const UploadProgressCard({
+    super.key,
+    required this.tasks,
+    required this.onDismissFailure,
+  });
 
   @override
   Widget build(BuildContext context) {
     final active = tasks.where((t) => !t.isComplete && !t.hasError).toList();
-    if (active.isEmpty) return const SizedBox.shrink();
+    final failed = tasks.where((t) => t.hasError).toList();
+    if (active.isEmpty && failed.isEmpty) return const SizedBox.shrink();
+    final strings = AppText.of(context);
 
     return Container(
       padding: AppSpacing.allSM,
@@ -23,57 +52,54 @@ class UploadProgressCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.cloud_upload_rounded,
-                  color: AppColors.primary, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                AppText.of(context).uploadingCount(active.length),
-                style: Theme.of(context)
-                    .textTheme
-                    .labelLarge
-                    ?.copyWith(color: AppColors.primary),
+          if (active.isNotEmpty)
+            Text(
+              strings.uploadingCount(active.length),
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(color: AppColors.primary),
+            ),
+          for (final task in active)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(task.fileName,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 4),
+                  LinearProgressIndicator(
+                    value: task.progress > 0 ? task.progress : null,
+                    minHeight: 4,
+                    semanticsLabel: strings.tr(
+                      'Waiting for Telegram confirmation',
+                      'Aguardando confirmação do Telegram',
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          ...active.map((task) => Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            task.fileName,
-                            style: Theme.of(context).textTheme.bodySmall,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Text(
-                          '${(task.progress * 100).toInt()}%',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
-                              ?.copyWith(color: AppColors.primary),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: task.progress,
-                        color: AppColors.primary,
-                        backgroundColor:
-                            AppColors.primary.withValues(alpha: 0.15),
-                        minHeight: 4,
-                      ),
-                    ),
-                  ],
-                ),
-              )),
+            ),
+          for (final task in failed)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: Icon(
+                uploadStatusIsUnknown(task)
+                    ? Icons.help_outline_rounded
+                    : Icons.error_outline_rounded,
+                color: AppColors.error,
+              ),
+              title: Text(task.fileName,
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text(uploadTaskIssue(context, task)),
+              trailing: IconButton(
+                tooltip: strings.tr(
+                    'Dismiss upload notice', 'Dispensar aviso de envio'),
+                onPressed: () => onDismissFailure(task.id),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
         ],
       ),
     );

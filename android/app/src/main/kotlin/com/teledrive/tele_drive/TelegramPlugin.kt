@@ -47,12 +47,7 @@ class TelegramPlugin(private val context: Context) :
 
     init {
         manager.onAuthState = { state ->
-            eventSink?.success(
-                mapOf(
-                    "type" to "authState",
-                    "state" to state
-                )
-            )
+            eventSink?.success(state + ("type" to "authState"))
         }
 
         manager.onError = { message ->
@@ -113,6 +108,12 @@ class TelegramPlugin(private val context: Context) :
                     result.error("EXCEPTION", e.message ?: "Error sending phone number", null)
                 }
             }
+
+            "getAuthState" -> result.success(manager.currentAuthState())
+            "resendCode" -> manager.resendCode(
+                { result.success(null) },
+                { error -> result.error("TDLIB_ERROR", error, null) }
+            )
 
             "checkCode" -> {
                 try {
@@ -380,6 +381,9 @@ class TelegramPlugin(private val context: Context) :
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
         eventSink = events
+        manager.currentAuthState()?.let { state ->
+            events?.success(state + ("type" to "authState"))
+        }
     }
 
     override fun onCancel(arguments: Any?) {

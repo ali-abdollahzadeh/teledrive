@@ -90,6 +90,12 @@ void main() {
         'O código de verificação está incorreto.');
     expect(strings.authError(AppText.registrationRequiredMessage),
         startsWith('Use uma conta ativa do Telegram'));
+    expect(strings.codeSentTo, 'Digite o código de verificação para');
+    expect(strings.verificationDeliveryHint,
+        'Siga as instruções do Telegram para encontrar o código.');
+    expect(strings.didntReceiveCode, 'Não recebeu o código?');
+    expect(strings.uploadFirstFile,
+        'Envie um arquivo para Mensagens Salvas ou para uma pasta.');
     expect(strings.uploadingCount(1), 'Enviando 1 arquivo…');
     expect(strings.uploadingCount(2), 'Enviando 2 arquivos…');
   });
