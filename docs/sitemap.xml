@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-        <loc>https://teledrive.aliabdollahzadeh.dev/</loc>
-    </url>
+    <url><loc>https://teledrive.aliabdollahzadeh.dev/</loc></url>
+    <url><loc>https://teledrive.aliabdollahzadeh.dev/pt-br/</loc></url>
+    <url><loc>https://teledrive.aliabdollahzadeh.dev/guides/organize-telegram-files/</loc></url>
+    <url><loc>https://teledrive.aliabdollahzadeh.dev/pt-br/guia/organizar-arquivos-telegram/</loc></url>
+    <url><loc>https://teledrive.aliabdollahzadeh.dev/support/</loc></url>
+    <url><loc>https://teledrive.aliabdollahzadeh.dev/support/pt-br/</loc></url>
+    <url><loc>https://teledrive.aliabdollahzadeh.dev/privacy/</loc></url>
 </urlset>
